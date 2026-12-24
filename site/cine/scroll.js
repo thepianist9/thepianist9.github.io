@@ -13,8 +13,10 @@ export const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches
 export const lenis = REDUCED ? null : new Lenis({ autoRaf: true, lerp: 0.08 })
 
 export function scrollToId(id) {
-  const el = document.getElementById(id)
-  if (!el) return
+  const sec = document.getElementById(id)
+  if (!sec) return
+  // a section made of several shots opens on its first one, not its middle
+  const el = sec.matches('[data-shot]') ? sec : sec.querySelector('[data-shot]') || sec
   const y = el.getBoundingClientRect().top + scrollY + el.offsetHeight / 2 - innerHeight / 2
   if (lenis) lenis.scrollTo(Math.max(0, y), { duration: 2 })
   else window.scrollTo({ top: Math.max(0, y), behavior: REDUCED ? 'auto' : 'smooth' })
