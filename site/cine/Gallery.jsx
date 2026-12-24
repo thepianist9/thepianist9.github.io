@@ -23,7 +23,7 @@ export function Gallery() {
   return <group ref={g}>{LAYOUT.frames.map((f, i) => <Tile key={stops[i].company} i={i} stop={stops[i]} frame={f} />)}</group>
 }
 
-const idleBorder = new Color('#161616'), hotBorder = new Color(1, 0.97, 0.92).multiplyScalar(1.6), tmp = new Color()
+const idleBorder = new Color('#161616'), hotBorder = new Color(1, 0.97, 0.92).multiplyScalar(1.15), tmp = new Color()
 
 function Tile({ i, stop, frame }) {
   const face = useRef()
@@ -35,9 +35,10 @@ function Tile({ i, stop, frame }) {
   useFrame((_, dt) => {
     const on = Math.min(1, near(shot.t, EXP_FIRST + i) + (hovered ? 0.35 : 0))
     if (face.current) {
-      // stays just under the bloom threshold so white cards never haze over
-      // neighbours sit well back in the dark, so they never compete with the text
-      const b = 0.1 + on * 0.82
+      // capped well below the bloom threshold: AgX tone mapping washes bright
+      // colours toward white, so logos keep their colour when the card lights up.
+      // Neighbours sit well back in the dark, so they never compete with the text.
+      const b = 0.1 + on * 0.62
       easing.dampC(face.current.material.color, tmp.setScalar(b), 0.2, dt)
     }
     if (border.current) easing.dampC(border.current.material.color, tmp.copy(idleBorder).lerp(hotBorder, on), 0.2, dt)
@@ -94,7 +95,11 @@ function useCard(stop) {
       const k = Math.min(areaW / box.w, areaH / box.h)
       const dw = box.w * k, dh = box.h * k
       g.imageSmoothingQuality = 'high'
+      // pre-compensate for the AgX tone mapping, which flattens and whitens
+      // bright colours: draw the logo richer so it reads true on screen
+      g.filter = 'saturate(2.1) contrast(1.15)'
       g.drawImage(img, box.x, box.y, box.w, box.h, (cw - dw) / 2, (ch - band - dh) / 2, dw, dh)
+      g.filter = 'none'
 
       g.fillStyle = '#0b0b0b'
       g.fillRect(0, ch - band, cw, band)
