@@ -360,6 +360,12 @@ export const specialProjects = [
   { title: 'Veil AR', kind: 'Snap Spectacles AR glasses · Gaussian splats', image: 'img/projects/veil-ar.webp',
     line: 'A painting comes alive through the glasses. Pinch and pull, and its world steps out as a 3D scene.',
     note: 'Lens Studio, TypeScript, SHARP 4D Gaussian splats, Python' },
+  { title: 'Mind Gardening', kind: 'WebXR · Gaussian splats', image: 'img/projects/mind-gardening.webp',
+    line: 'A real garden you can walk through and plant in, streamed as Gaussian splats to desktop, phone and VR from one codebase.',
+    note: 'PlayCanvas, WebXR, JavaScript, Vite', link: { label: 'Open the demo', href: 'https://dist-dave99.vercel.app/' } },
+  { title: 'The Encounter', kind: 'VR · Interactive story', image: 'img/projects/the-encounter.webp',
+    line: 'Meet Alma, who died last year and lives on in a datacenter. A team project: I built the switching between Gaussian splat scans and the hand-dissolve effect.',
+    note: 'Unity 6, Meta XR SDK, Gaussian splats, Ink' },
   { title: 'Immigration vs Emigration VR', kind: 'VR · Data visualisation', image: 'img/projects/p3.webp',
     line: "Germany's immigration and emigration data as an immersive visualisation on Meta Quest 2, built to make the patterns easy to read.",
     note: 'Unity 3D, IATK, Blender' },
@@ -371,6 +377,8 @@ export const specialProjects = [
 // The rest, as a list behind "View other projects".
 export const archive = [
   { title: 'Number-plate recognition', image: 'img/projects/number-plate.webp', kind: 'Computer vision', line: 'OCR-based ANPR prototype for the Parkeze project.' },
+  { title: 'HoloLens marker tracking', kind: 'AR + Computer vision', line: 'Custom markers found in 3D on the Microsoft HoloLens with YOLOv3 in Unity, at TU Dresden.' },
+  { title: 'XR Talker', kind: 'XR + AI', line: 'Speak to a portrait and it answers, using speech recognition, a small language model and a generated voice.' },
   { title: 'Hybrid Spaces', image: 'img/projects/p5.webp', kind: 'AR + VR', line: 'A networked space between physical and digital, with live audio and video.' },
   { title: '3D Door Configurator', image: 'img/projects/p7.webp', kind: 'Web 3D', line: 'Customise doors with complex configurations in the browser.' },
   { title: 'Netflix Clone Recommender', image: 'img/projects/p6.webp', kind: 'Web + ML', line: 'Recommendations from the text similarity of descriptions.' },
