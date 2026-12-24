@@ -320,7 +320,7 @@ export const caseStudies = [
       { name: 'AR', image: 'img/smartsite/ar.webp', caption: 'Tablet AR in the real room, anchored by image tracking.' },
       { name: 'MR', image: 'img/smartsite/mr.webp', caption: 'Headset passthrough, with the data objects placed in the real room.' },
     ],
-    problem: 'Teams need to explore and edit one shared 3D scene from whatever device they have, whether that is a desktop, a tablet or a headset.',
+    problem: 'Teams need to explore and edit one shared 3D scene from whatever device they have, whether that is a desktop, a tablet or a headset. Sharing one scene also makes it possible to combine platforms in a single session and to compare them on the same tasks.',
     constraints: ['Four device classes in one session', 'Large point clouds in real time', 'Non-specialist users'],
     approach: ['Real-time authoring system for point clouds and 3D geometry', 'Scenes synchronised with Netcode across desktop, VR, AR and MR, with a server and RPCs for shared authoring', 'One OpenXR / Unity URP code base for every platform, with 3D data exploration through the Immersive Analytics Toolkit', "Master's thesis: an expert study comparing the four platforms on navigation, data exploration and authoring"],
     result: 'In an expert study, mixed reality was rated best for navigation, authoring and data exploration, and 3D interfaces were preferred over 2D.',
