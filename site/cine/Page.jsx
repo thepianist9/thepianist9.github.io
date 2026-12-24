@@ -103,7 +103,7 @@ export function Hero() {
     <section className="beat beat-hero" id="top" data-shot>
       <div className="frame">
         <h1 className="headline">{profile.hook}</h1>
-        <p className="cap"><b>{profile.role}</b>{profile.sub}</p>
+        <p className="cap"><b>{profile.role}</b></p>
       </div>
     </section>
   )
