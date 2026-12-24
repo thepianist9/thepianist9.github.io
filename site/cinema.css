@@ -464,3 +464,30 @@ main { position: relative; z-index: 1; }
   .beat-hero, .beat-skills { align-items: flex-start; padding-top: 0; padding-bottom: 0; }
   .beat-hero .frame, .beat-skills .frame { position: relative; top: 58vh; top: 58svh; translate: 0 -50%; }
 }
+
+/* ═════════ Intro sequence ═════════
+   "Hi, I'm…" on the title card; the bars open and the dust gathers into the
+   name; then the headline and line under it rise in; then the scroll cue
+   fades in and glows a few times. Phases are set on <html data-intro>. */
+.title-card-dots i { font-style: normal; opacity: 0; animation: introDot 1.2s infinite; }
+.title-card-dots i:nth-child(2) { animation-delay: .2s; }
+.title-card-dots i:nth-child(3) { animation-delay: .4s; }
+@keyframes introDot { 0%, 15% { opacity: 0; } 30%, 80% { opacity: 1; } 100% { opacity: 0; } }
+
+.beat-hero .headline, .beat-hero .cap { transition: opacity 1.2s var(--ease), transform 1.2s var(--ease); }
+.beat-hero .cap { transition-delay: .45s; }
+html[data-intro="name"] .beat-hero .headline, html[data-intro="name"] .beat-hero .cap { opacity: 0; transform: translateY(18px); transition-delay: 0s; }
+html[data-intro="name"] .beat-hero .headline { animation: none; }
+
+.hud-vert { transition: opacity 1s var(--ease), text-shadow .6s; }
+html[data-intro="name"] .hud-vert, html[data-intro="text"] .hud-vert { opacity: 0; }
+html[data-intro="scroll"] .hud-vert { animation: introCueWord 1.5s ease-in-out 3; }
+html[data-intro="scroll"] .hud-vert .hud-track i { animation: introCueDot 1.5s ease-in-out 3; }
+@keyframes introCueWord {
+  0%, 100% { text-shadow: 0 0 0 rgba(255,255,255,0); }
+  50% { text-shadow: 0 0 10px rgba(255,255,255,.9), 0 0 24px rgba(255,255,255,.45); }
+}
+@keyframes introCueDot {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); transform: scale(1); }
+  50% { box-shadow: 0 0 10px 4px rgba(255,255,255,.85), 0 0 26px 8px rgba(255,255,255,.35); transform: scale(1.35); }
+}

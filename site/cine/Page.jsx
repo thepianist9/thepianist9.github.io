@@ -9,7 +9,10 @@ import { soundOn, onSound, toggleSound } from './sound'
 const email = links.find(l => l.icon === 'mail')
 const go = id => e => { e.preventDefault(); scrollToId(id) }
 
-/* ── Opening: the name on black, then the frame opens ── */
+// Intro phase on <html data-intro>: name → text → scroll → done (CSS stages the reveal).
+const intro = phase => { document.documentElement.dataset.intro = phase }
+
+/* ── Opening: "Hi, I'm…" on black, then the frame opens on the name ── */
 export function TitleCard() {
   const [phase, setPhase] = useState('in')            // in → out → gone
   const [minDone, setMinDone] = useState(REDUCED)
@@ -18,6 +21,7 @@ export function TitleCard() {
 
   useEffect(() => {
     lenis?.stop()
+    intro(REDUCED ? 'done' : 'name')
     const onReady = () => setReady(true)
     addEventListener('world-ready', onReady)
     const a = setTimeout(() => setMinDone(true), 1800)
@@ -33,6 +37,11 @@ export function TitleCard() {
     setPhase('out')
     lenis?.start()
     setTimeout(() => setPhase('gone'), 1600)
+    if (REDUCED) return
+    // the dust gathers into the name (~3 s), then the line under it, then the scroll cue
+    setTimeout(() => intro('text'), 2900)
+    setTimeout(() => intro('scroll'), 4600)
+    setTimeout(() => intro('done'), 9000)
   }
 
   if (phase === 'gone') return null
@@ -40,7 +49,7 @@ export function TitleCard() {
     <div className={`title-card ${phase === 'out' ? 'is-out' : ''}`} aria-hidden="true">
       <div className="bar bar-top" /><div className="bar bar-bottom" />
       <div className="title-card-inner">
-        <p className="title-card-name">{profile.name}</p>
+        <p className="title-card-name">Hi, I'm<span className="title-card-dots"><i>.</i><i>.</i><i>.</i></span></p>
         <div className={`title-card-progress ${ready ? 'is-ready' : ''}`}><span /></div>
       </div>
     </div>
