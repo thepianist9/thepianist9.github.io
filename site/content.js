@@ -330,12 +330,7 @@ export const caseStudies = [
     id: 'mercedes', kicker: 'Automotive VR', title: 'Mercedes-Benz In-Car VR', platform: 'Pico Neo 3', year: '2022', org: 'Mercedes-Benz AG',
     image: 'img/projects/p2.webp', video: null, // TODO(brief §2.1)
     // text drawn over the still on its 3D screen
-    overlay: {
-      kicker: 'In-car VR · Pico Neo 3',
-      title: 'The landscape follows the real road',
-      facts: ['Mapbox + MB VR-SDK', 'Procedural trees and grass', 'LOD + on-demand rendering'],
-      stat: '~60% lower frame cost',
-    },
+    overlay: { title: 'The landscape follows the real road', stat: '~60% lower frame cost' },
     problem: 'Passengers wearing VR in a moving car need a virtual world that follows the real road.',
     constraints: ['Standalone headset', 'Any road network', 'Steady frame rate to avoid motion sickness'],
     approach: ['Procedural landscape placed relative to the road, from Mapbox data and the MB VR-SDK', 'Automated placement of trees and grass along any road', 'Level of detail and on-demand rendering'],

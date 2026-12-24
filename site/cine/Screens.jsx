@@ -148,15 +148,17 @@ function TextOverlay({ kicker, title, facts = [], stat }) {
     let grad = g.createLinearGradient(0, 0, 0, 360)
     grad.addColorStop(0, 'rgba(0,0,0,.82)'); grad.addColorStop(1, 'rgba(0,0,0,0)')
     g.fillStyle = grad; g.fillRect(0, 0, cw, 360)
-    grad = g.createLinearGradient(0, ch - 300, 0, ch)
-    grad.addColorStop(0, 'rgba(0,0,0,0)'); grad.addColorStop(1, 'rgba(0,0,0,.85)')
-    g.fillStyle = grad; g.fillRect(0, ch - 300, cw, 300)
+    if (facts.length) {
+      grad = g.createLinearGradient(0, ch - 300, 0, ch)
+      grad.addColorStop(0, 'rgba(0,0,0,0)'); grad.addColorStop(1, 'rgba(0,0,0,.85)')
+      g.fillStyle = grad; g.fillRect(0, ch - 300, cw, 300)
+    }
 
     g.textBaseline = 'alphabetic'
     g.fillStyle = 'rgba(242,242,242,.7)'; g.font = '300 36px Inter, sans-serif'; g.letterSpacing = '8px'
     if (kicker) g.fillText(kicker.toUpperCase(), m, m + 36)
     g.fillStyle = '#f2f2f2'; g.font = '300 68px Inter, sans-serif'; g.letterSpacing = '0px'
-    if (title) g.fillText(title, m, m + 130)
+    if (title) g.fillText(title, m, kicker ? m + 130 : m + 66)
 
     // facts as thin outlined tabs, bottom left
     g.font = '300 34px Inter, sans-serif'; g.letterSpacing = '2px'
