@@ -48,6 +48,7 @@ function Screen({ i, study }) {
       <NeonEdge w={W + 0.14} h={H + 0.14} z={0.0} edgeRef={edge} />
       <Suspense fallback={<Placeholder study={study} />}>
         {study.video ? <VideoFace url={study.video} poster={study.image} />
+          : study.platforms ? <PlatformGrid platforms={study.platforms} />
           : study.image ? <Image url={study.image} scale={[W, H]} toneMapped={false} />
           : <Placeholder study={study} />}
       </Suspense>
@@ -88,6 +89,45 @@ function VideoFace({ url, poster }) {
       {poster && !started.current && <Image url={poster} scale={[W, H]} position={[0, 0, 0.002]} toneMapped={false} raycast={() => null} />}
       {!playing && <PlayMark />}
     </group>
+  )
+}
+
+// One labelled tile per platform, 2 × 2, drawn into a single texture.
+function PlatformGrid({ platforms }) {
+  const [tex, setTex] = useState(null)
+  useEffect(() => {
+    let live = true
+    const load = src => new Promise((ok, no) => { const im = new window.Image(); im.onload = () => ok(im); im.onerror = no; im.src = src })
+    Promise.all(platforms.map(p => load(p.image))).then(imgs => {
+      if (!live) return
+      const cw = 1600, ch = Math.round(cw * H / W), gap = 10
+      const c = document.createElement('canvas'); c.width = cw; c.height = ch
+      const g = c.getContext('2d')
+      g.fillStyle = '#0b0b0b'; g.fillRect(0, 0, cw, ch)
+      const tw = (cw - gap) / 2, th = (ch - gap) / 2
+      imgs.forEach((im, i) => {
+        const x = (i % 2) * (tw + gap), y = Math.floor(i / 2) * (th + gap)
+        // cover-crop each figure into its tile
+        const s = Math.max(tw / im.width, th / im.height), sw = tw / s, sh = th / s
+        g.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, x, y, tw, th)
+        const label = platforms[i].name.toUpperCase()
+        g.font = '600 34px "Barlow Condensed", Inter, sans-serif'
+        const lw = g.measureText(label).width + 28
+        g.fillStyle = 'rgba(0,0,0,.72)'; g.fillRect(x + 18, y + th - 62, lw, 44)
+        g.fillStyle = '#f2f2f2'; g.fillText(label, x + 32, y + th - 28)
+      })
+      const t = new CanvasTexture(c)
+      t.colorSpace = SRGBColorSpace
+      setTex(t)
+    }).catch(() => {})
+    return () => { live = false }
+  }, [platforms])
+  if (!tex) return null
+  return (
+    <mesh>
+      <planeGeometry args={[W, H]} />
+      <meshBasicMaterial map={tex} toneMapped={false} />
+    </mesh>
   )
 }
 

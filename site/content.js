@@ -311,12 +311,19 @@ export const caseStudies = [
     tags: ['Unity 3D', 'VR', 'Spatial audio', 'User testing'],
   },
   {
-    id: 'smartsite', kicker: 'Digital twin · Construction', title: 'Smart-Site', platform: 'VR · AR · tablet · desktop', year: '2023 – now', org: 'Fraunhofer HHI',
-    video: null, // TODO(brief §2.1)
-    problem: 'Distributed construction teams need to work in one shared, scale-accurate model of the site.',
+    id: 'smartsite', kicker: 'Digital twin · Cross-platform XR', title: 'Smart-Site', platform: 'Desktop · VR · AR · MR', year: '2023 – 25', org: 'Fraunhofer HHI',
+    image: 'img/smartsite/mr.webp', video: null,
+    // One shared scene on four platforms, from the Master's thesis (Figures 3.15, 3.18, 3.20, 3.21).
+    platforms: [
+      { name: 'Desktop', image: 'img/smartsite/desktop.webp', caption: 'Mouse and keyboard, with a 3D graph control and a 2D toolbar.' },
+      { name: 'VR', image: 'img/smartsite/vr.webp', caption: 'The virtual museum in a headset, with a hand menu and controller ray.' },
+      { name: 'AR', image: 'img/smartsite/ar.webp', caption: 'Tablet AR in the real room, anchored by image tracking.' },
+      { name: 'MR', image: 'img/smartsite/mr.webp', caption: 'Headset passthrough, with the data objects placed in the real room.' },
+    ],
+    problem: 'Teams need to explore and edit one shared 3D scene from whatever device they have, whether that is a desktop, a tablet or a headset.',
     constraints: ['Four device classes in one session', 'Large point clouds in real time', 'Non-specialist users'],
-    approach: ['Real-time authoring system for point clouds and 3D geometry', 'Scenes synchronised with Netcode across VR, AR, tablet and desktop', 'A cross-platform XR architecture template and a new UI system, shared with the Econom project'],
-    result: 'Demonstrated at conferences and expos.',
+    approach: ['Real-time authoring system for point clouds and 3D geometry', 'Scenes synchronised with Netcode across desktop, VR, AR and MR, with a server and RPCs for shared authoring', 'One OpenXR / Unity URP code base for every platform, with 3D data exploration through the Immersive Analytics Toolkit', "Master's thesis: an expert study comparing the four platforms on navigation, data exploration and authoring"],
+    result: 'In an expert study, mixed reality was rated best for navigation, authoring and data exploration, and 3D interfaces were preferred over 2D.',
     tags: ['Unity 3D', 'Netcode', 'Point clouds', 'MongoDB', 'Cross-platform'],
   },
   {

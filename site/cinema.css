@@ -171,6 +171,12 @@ main { position: relative; z-index: 1; }
 .case-dialog article { display: grid; gap: 16px; padding: clamp(24px, 4vw, 48px); }
 .dialog-close { justify-self: end; font-size: .88rem; }
 .case-media { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 2px; background: #111; }
+.case-platforms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.case-platforms figure { margin: 0; display: grid; gap: 8px; }
+.case-platforms img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 2px; background: #111; }
+.case-platforms figcaption { font-size: .82rem; line-height: 1.45; color: var(--sand-2); }
+.case-platforms figcaption b { display: block; font-weight: 500; color: var(--sand-1, #f2f2f2); letter-spacing: .04em; }
+@media (max-width: 640px) { .case-platforms { grid-template-columns: 1fr; } }
 .case-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 40px; margin-top: 8px; padding-top: 20px; border-top: 1px solid var(--line); }
 .case-grid h4 { font-size: .86rem; font-weight: 500; color: var(--sand-3); margin-bottom: 8px; }
 .case-grid p, .case-grid li { color: var(--sand-2); }
