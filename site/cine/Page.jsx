@@ -371,7 +371,7 @@ export function HUD() {
   const hint = idle && active < SHOT_LAST
   return (
     <div className="hud" aria-hidden="true">
-      <p className={`hud-vert ${hint ? 'is-idle' : ''}`}>Scroll<span className="hud-track"><i /></span></p>
+      <p className={`hud-vert ${hint ? 'is-idle' : ''} ${active === 0 ? 'is-first' : ''}`}>Scroll<span className="hud-track"><i /></span></p>
       <p className="hud-title" key={SECTION(active)}>{SECTION(active)}</p>
       <p className="hud-links">
         {links.map(l => <a key={l.label} href={l.href} tabIndex={-1} target={l.href.startsWith('http') ? '_blank' : undefined} rel="noreferrer">{l.label.toLowerCase()}</a>)}

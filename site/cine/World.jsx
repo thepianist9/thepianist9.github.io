@@ -19,14 +19,16 @@ import { Ocean, Puddles, HeroWater, SkillsWater } from './Finale'
 /* One world, one camera, one continuous shot, on a pitch-black stage,
    lit only by a soft studio environment that the metal and water reflect. */
 export const STAGE = '#000000'
+const TOUCH = matchMedia('(pointer: coarse)').matches
 
 export function World() {
   const [dpr, setDpr] = useState(1.5)
+  const top = TOUCH ? 1.5 : 2   // phones have dense screens and small GPUs
   return (
     <Canvas className="world" dpr={dpr} flat
       gl={{ antialias: false, powerPreference: 'high-performance', alpha: false, preserveDrawingBuffer: import.meta.env.DEV }}
       eventSource={document.getElementById('root')} eventPrefix="client">
-      <PerformanceMonitor onIncline={() => setDpr(Math.min(2, devicePixelRatio))} onDecline={() => setDpr(1)} />
+      <PerformanceMonitor onIncline={() => setDpr(Math.min(top, devicePixelRatio))} onDecline={() => setDpr(1)} />
       <color attach="background" args={[STAGE]} />
       <fog attach="fog" args={[STAGE, 8, 30]} />
       <Rig />
@@ -81,9 +83,9 @@ function Rig() {
     along(Math.min(shot.t, SHOT_COUNT - 1), P, T)
     if (!world.started) { P.copy(INTRO_FROM); T.set(0, 2, 0) }
     // Portrait screens: step back along the view so the subject fits the width.
-    if (state.size.width < state.size.height) P.sub(T).multiplyScalar(1.55).add(T)
-    P.x += state.pointer.x * 0.35
-    P.y += state.pointer.y * 0.18
+    if (state.size.width < state.size.height) P.sub(T).multiplyScalar(1.62).add(T)
+    // a finger has no resting place, so only a mouse leans the camera
+    if (!TOUCH) { P.x += state.pointer.x * 0.35; P.y += state.pointer.y * 0.18 }
     const k = REDUCED ? 0.0001 : world.started && performance.now() - world.started < 4000 ? 0.9 : 0.28
     c.position.x += (P.x - c.position.x) * Math.min(1, dt / k)
     c.position.y += (P.y - c.position.y) * Math.min(1, dt / k)

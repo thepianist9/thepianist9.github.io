@@ -38,7 +38,7 @@ export const CASE_FIRST = EXP_FIRST + stops.length
    solved per shot so the subject lands on that spot, for the current aspect
    ratio. Portrait screens centre the subject above the text instead. */
 const FOV = 42
-const ANCHOR = { wide: [0.4, -0.16], tall: [0, 0.3] }
+const ANCHOR = { wide: [0.4, -0.16], tall: [0, 0.3], tallCase: [0, 0.68] }   // case text is longer, so its screen sits higher
 
 const TILE_MID = 1.5 * 1.61803398875 / 2
 const keys = [
@@ -48,7 +48,7 @@ const keys = [
     p: f.pos.clone().addScaledVector(f.normal, 4.6).add(v(0, 1.45, 0)),
     subject: f.pos.clone().add(v(0, TILE_MID, 0)),
   })),
-  ...LAYOUT.screens.map(s => ({ p: v(0.2, s.y + 0.35, -66.5), subject: s })),   // case studies, top to bottom
+  ...LAYOUT.screens.map(s => ({ p: v(0.2, s.y + 0.35, -66.5), subject: s, study: true })),   // case studies, top to bottom
   { p: v(0, 1.5, -86), t: v(0, 1.9, -96) },                                    // references
   { p: v(0, 2.4, -104), t: v(0, 1.4, -150) },                                  // contact: water fills the bottom half
 ]
@@ -82,8 +82,7 @@ let lastAspect = 0
 export function setAspect(aspect) {
   if (Math.abs(aspect - lastAspect) < 0.01) return
   lastAspect = aspect
-  const anchor = aspect < 1 ? ANCHOR.tall : ANCHOR.wide
-  const looks = keys.map(k => k.subject ? aim(k.p, k.subject, anchor, aspect) : k.t)
+  const looks = keys.map(k => k.subject ? aim(k.p, k.subject, aspect >= 1 ? ANCHOR.wide : k.study ? ANCHOR.tallCase : ANCHOR.tall, aspect) : k.t)
   camCurve = new CatmullRomCurve3(keys.map(k => k.p), false, 'centripetal')
   lookCurve = new CatmullRomCurve3(looks, false, 'centripetal')
 }

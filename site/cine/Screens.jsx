@@ -15,6 +15,7 @@ import { C, Glow, NeonEdge, setNeon } from './stage'
    one leans in and lights up. */
 const CAMERA_STOP = new Vector3(0.2, 2.15, -66.5)
 const W = 3.6, H = 2.1
+const TOUCH = matchMedia('(pointer: coarse)').matches // on phones a video loads when tapped, not up front
 
 export function Screens() {
   return caseStudies.map((c, i) => <Screen key={c.id} i={i} study={c} />)
@@ -60,7 +61,7 @@ function Screen({ i, study }) {
 }
 
 function VideoFace({ url, poster }) {
-  const tex = useVideoTexture(url, { muted: true, loop: true, start: false, crossOrigin: 'anonymous', playsInline: true, preload: 'auto' })
+  const tex = useVideoTexture(url, { muted: true, loop: true, start: false, crossOrigin: 'anonymous', playsInline: true, preload: TOUCH ? 'metadata' : 'auto' })
   const [hover, setHover] = useState(false)
   const [pinned, setPinned] = useState(false) // toggled by tap/click
   const playing = hover || pinned

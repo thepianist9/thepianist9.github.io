@@ -500,3 +500,44 @@ html[data-intro="scroll"] .hud-vert .hud-track i {
 
 /* the full-width project cards reach under the scroll cue, so it steps aside */
 .archive-in-view .hud-vert { opacity: 0; }
+
+/* ═════════ Phones ═════════
+   Case studies: the screen sits in the top part (path.js, tallCase) and its
+   text starts just under it, on a black ground that covers the next screens. */
+@media (max-width: 760px) and (orientation: portrait) {
+  .beat-case .frame { top: calc(27vh + 30vw + 20px); top: calc(27svh + 30vw + 20px); bottom: auto; gap: 12px; }
+  .beat-case .frame::before {
+    content: ''; position: absolute; z-index: -1; pointer-events: none;
+    inset: -12px calc(-1 * var(--gutter)) -100vh; background: linear-gradient(transparent, #000 26px);
+  }
+  /* the short version; the whole text is in the case study */
+  .beat-case .frame p:not(.cap):not(.result) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+}
+@media (max-width: 640px) {
+  .hud-vert.is-first { display: flex; top: auto; bottom: 76px; right: 18px; }
+  .archive-in-view .hud-title { opacity: 0; }
+  .archive { padding-top: 14vh; padding-bottom: 16vh; }
+  .text-link, .hud a, .links a { padding-block: 6px; }
+}
+@media (max-width: 760px) and (max-height: 720px) and (orientation: portrait) {
+  .beat-case .frame p:not(.cap):not(.result) { -webkit-line-clamp: 2; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  /* quieten the water's reflection behind the experience text */
+  .beat-stop .frame::before {
+    content: ''; position: absolute; z-index: -1; pointer-events: none;
+    inset: -8px calc(-1 * var(--gutter)) -100vh; background: linear-gradient(transparent, rgba(0, 0, 0, .78) 30px);
+  }
+}
+@media (max-width: 760px) and (max-height: 720px) and (orientation: portrait) {
+  .index { font-size: 3.6rem; }
+  .hud-title { bottom: 8px; }
+  .beat-stop .frame { bottom: 60px; gap: 10px; }
+}
+/* a phone held sideways: text keeps to the left half, short version */
+@media (max-height: 480px) and (orientation: landscape) {
+  .beat-stop .frame, .beat-case .frame { width: calc(50vw - var(--gutter) - 12px); gap: 8px; }
+  .beat-case .frame p:not(.cap):not(.result), .beat-case .frame .result { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: .84rem; }
+  .index { font-size: 3.2rem; bottom: 52px; }
+  .hud-title, .hud-vert { display: none; }
+}

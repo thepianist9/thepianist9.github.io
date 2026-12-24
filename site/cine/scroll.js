@@ -17,7 +17,8 @@ export function scrollToId(id) {
   if (!sec) return
   // a section made of several shots opens on its first one, not its middle
   const el = sec.matches('[data-shot]') ? sec : sec.querySelector('[data-shot]') || sec
-  const y = el.getBoundingClientRect().top + scrollY + el.offsetHeight / 2 - innerHeight / 2
+  // centred, unless it is taller than the screen (contact on a phone): then from its top
+  const y = el.getBoundingClientRect().top + scrollY + Math.min(el.offsetHeight / 2 - innerHeight / 2, 0)
   if (lenis) lenis.scrollTo(Math.max(0, y), { duration: 2 })
   else window.scrollTo({ top: Math.max(0, y), behavior: REDUCED ? 'auto' : 'smooth' })
 }
@@ -86,7 +87,7 @@ export async function enableSnap() {
     type: 'proximity', distanceThreshold: '50%', debounce: 140,
     duration: 0.9, easing: t => 1 - Math.pow(1 - t, 3),
   })
-  document.querySelectorAll('[data-shot]').forEach((el, i) => { if (i > 1) snap.addElement(el, { align: ['center'] }) })
+  document.querySelectorAll('[data-shot]').forEach((el, i) => { if (i > 1 && el.offsetHeight <= innerHeight + 4) snap.addElement(el, { align: ['center'] }) })
   glide()
 }
 
