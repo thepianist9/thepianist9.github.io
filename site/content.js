@@ -355,18 +355,19 @@ export const specialProjects = [
   { title: 'Synesthe', kind: 'Mixed reality · Accessibility', video: 'video/projects/synesthe.mp4', full: 'video/projects/synesthe-full.mp4', image: 'img/projects/synesthe.webp',
     line: 'Live captions beside every speaker on Meta Quest 3, with a signing avatar and sign to speech, all on the headset.',
     note: 'Meta VR Start Developer Competition 2026' },
-  { title: 'HomeSight', kind: 'AR glasses · Smart home', video: 'video/projects/homesight.mp4', full: 'video/projects/homesight-full.mp4', image: 'img/projects/homesight.webp',
-    line: 'The sounds of a smart home shown where they happen, with a live doorbell call and a pinch to control every device.',
-    note: 'Snap Spectacles, Lens Studio' },
   { title: 'Veil AR', kind: 'AR glasses · Gaussian splats', video: 'video/projects/veil-ar.mp4', full: 'video/projects/veil-ar-full.mp4', image: 'img/projects/veil-ar.webp',
     line: 'A painting comes alive through Spectacles. Pinch and pull, and its world steps out as a 3D scene.',
     note: 'Built in 26 hours at SPECS Hack Brussels 2026' },
+  { title: 'Immigration vs Emigration VR', kind: 'VR · Data visualisation', image: 'img/projects/p3.webp',
+    line: "Germany's immigration and emigration data as an immersive visualisation on Meta Quest 2, built to make the patterns easy to read.",
+    note: 'Unity 3D, IATK, Blender' },
+  { title: 'Bird Song Classification', kind: 'Machine learning · Audio', image: 'img/projects/p4.webp',
+    line: 'Bird songs turned into mel-spectrograms and classified by a multi-label ResNet-50.',
+    note: 'TensorFlow, Python' },
 ]
 
 // The rest, as a list behind "View other projects".
 export const archive = [
-  { title: 'Immigration vs Emigration VR', image: 'img/projects/p3.webp', kind: 'Data visualisation', line: "Germany's migration data as an immersive Quest 2 visualisation." },
-  { title: 'Bird Song Classification', image: 'img/projects/p4.webp', kind: 'Computer vision', line: 'ResNet-50 multi-label classifier on mel-spectrograms.' },
   { title: 'Number-plate recognition', kind: 'Computer vision', line: 'OCR-based ANPR prototype for the Parkeze project.' },
   { title: 'Hybrid Spaces', image: 'img/projects/p5.webp', kind: 'AR + VR', line: 'A networked space between physical and digital, with live audio and video.' },
   { title: '3D Door Configurator', image: 'img/projects/p7.webp', kind: 'Web 3D', line: 'Customise doors with complex configurations in the browser.' },
