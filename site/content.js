@@ -339,7 +339,7 @@ export const caseStudies = [
   },
   {
     id: 'histocaching', kicker: 'AR · Cultural heritage', title: 'Histocaching: Geheim!', platform: 'Android · iOS', year: '2021 – 22', org: 'TU Dresden',
-    image: 'img/projects/p1.webp', video: null,
+    image: 'img/projects/histocaching.webp', video: 'video/histocaching.mp4', full: 'video/histocaching-full.mp4', // user-flow video from the Histocaching II final presentation (08.10.2021)
     problem: 'Stories from the archives belong to real places on campus, but walking past a building tells you nothing about what happened there.',
     constraints: ['Outdoors, on everyday phones', 'Android and iOS from one code base', 'Archive material that needs context to make sense'],
     approach: ['Location-based histocaches that lead visitors from building to building', 'AR Foundation overlays historical views and archive documents on the buildings themselves', 'Walking routes and maps with Mapbox'],

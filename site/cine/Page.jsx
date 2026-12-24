@@ -280,8 +280,11 @@ function CaseDialog({ study, onClose }) {
           <p className="when">{[study.org, study.platform, study.year].filter(Boolean).join(', ')}</p>
           <h3 className="h2">{study.title}</h3>
           {study.video
-            ? <video src={study.video} poster={study.image} muted loop playsInline controls preload="metadata" className="case-media"
-                onMouseEnter={e => e.currentTarget.play().catch(() => {})} onMouseLeave={e => e.currentTarget.pause()} />
+            ? (study.full
+              // a full video with sound: the visitor presses play
+              ? <video src={study.full} poster={study.image} playsInline controls preload="metadata" className="case-media" />
+              : <video src={study.video} poster={study.image} muted loop playsInline controls preload="metadata" className="case-media"
+                  onMouseEnter={e => e.currentTarget.play().catch(() => {})} onMouseLeave={e => e.currentTarget.pause()} />)
             : study.image && !study.platforms && <img src={study.image} alt={`${study.title} screenshot`} className="case-media" />}
           {study.platforms && (
             <div className="case-platforms">
