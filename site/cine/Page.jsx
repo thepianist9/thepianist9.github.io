@@ -152,6 +152,7 @@ export function Work() {
   const archiveRef = useRef()
   const [shown, setShown] = useState(0)
   const [showOthers, setShowOthers] = useState(false)
+  const [openProject, setOpenProject] = useState(null)
   // The case-study text is pinned on screen; hide it while the project
   // list scrolls through, so the two never overlap.
   useEffect(() => {
@@ -179,7 +180,7 @@ export function Work() {
       <div className="archive" id="projects" ref={archiveRef}>
         <h3 className="h2">Special projects</h3>
         <ul className="specials">
-          {specialProjects.map(p => <SpecialCard key={p.title} p={p} />)}
+          {specialProjects.map(p => <SpecialCard key={p.title} p={p} onOpen={() => setOpenProject(p)} />)}
         </ul>
         <button className="text-link others-toggle" type="button" aria-expanded={showOthers} aria-controls="other-projects"
           onClick={() => setShowOthers(o => !o)}>
@@ -204,18 +205,24 @@ export function Work() {
         </div>
       </div>
       <CaseDialog study={study} onClose={() => setOpenId(null)} />
+      <ProjectDialog project={openProject} onClose={() => setOpenProject(null)} />
     </section>
   )
 }
 
-// A special-project card: poster, plays its clip while hovered (tap toggles).
-function SpecialCard({ p }) {
+// A special-project card: poster, plays its short clip while hovered. A click
+// opens the full video when there is one (else toggles the clip, e.g. on touch).
+function SpecialCard({ p, onOpen }) {
   const v = useRef()
   const play = () => v.current?.play().catch(() => {})
   const pause = () => v.current?.pause()
+  const open = () => { pause(); onOpen() }
   return (
     <li className="special" onMouseEnter={play} onMouseLeave={pause}
-      onClick={() => v.current && (v.current.paused ? play() : pause())}>
+      tabIndex={p.full ? 0 : undefined} role={p.full ? 'button' : undefined}
+      aria-label={p.full ? `Watch the ${p.title} video` : undefined}
+      onKeyDown={e => { if (p.full && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open() } }}
+      onClick={() => p.full ? open() : v.current && (v.current.paused ? play() : pause())}>
       <div className="special-media">
         {p.video
           ? <video ref={v} src={p.video} poster={p.image} muted loop playsInline preload="none" />
@@ -226,7 +233,33 @@ function SpecialCard({ p }) {
       <h4>{p.title}</h4>
       <p>{p.line}</p>
       {p.note && <p className="special-note">{p.note}</p>}
+      {p.full && <span className="special-watch">Watch the video</span>}
     </li>
+  )
+}
+
+// The full video of a special project, with sound and controls.
+function ProjectDialog({ project, onClose }) {
+  const ref = useRef()
+  useEffect(() => {
+    const d = ref.current
+    if (!d) return
+    if (project && !d.open) { d.showModal(); lenis?.stop() }
+    if (!project && d.open) d.close()
+  }, [project])
+  return (
+    <dialog ref={ref} className="case-dialog project-dialog" onClose={() => { lenis?.start(); onClose() }}
+      onClick={e => { if (e.target === ref.current) ref.current.close() }}>
+      {project && (
+        <article>
+          <button className="text-link dialog-close" type="button" onClick={() => ref.current.close()}>Close</button>
+          <p className="when">{[project.kind, project.note].filter(Boolean).join(', ')}</p>
+          <h3 className="h2">{project.title}</h3>
+          <video src={project.full} poster={project.image} controls autoPlay playsInline className="case-media" />
+          <p className="project-line">{project.line}</p>
+        </article>
+      )}
+    </dialog>
   )
 }
 

@@ -339,15 +339,16 @@ export const caseStudies = [
   },
 ]
 
-// Special projects: cards under the case studies. `video` plays on hover.
+// Special projects: cards under the case studies. `video` is a short silent
+// preview that plays on hover; `full` is the long video, opened on click.
 export const specialProjects = [
-  { title: 'Synesthe', kind: 'Mixed reality · Accessibility', video: 'video/projects/synesthe.mp4', image: 'img/projects/synesthe.webp',
+  { title: 'Synesthe', kind: 'Mixed reality · Accessibility', video: 'video/projects/synesthe.mp4', full: 'video/projects/synesthe-full.mp4', image: 'img/projects/synesthe.webp',
     line: 'Live captions beside every speaker on Meta Quest 3, with a signing avatar and sign to speech, all on the headset.',
     note: 'Meta VR Start Developer Competition 2026' },
-  { title: 'HomeSight', kind: 'AR glasses · Smart home', video: 'video/projects/homesight.mp4', image: 'img/projects/homesight.webp',
+  { title: 'HomeSight', kind: 'AR glasses · Smart home', video: 'video/projects/homesight.mp4', full: 'video/projects/homesight-full.mp4', image: 'img/projects/homesight.webp',
     line: 'The sounds of a smart home shown where they happen, with a live doorbell call and a pinch to control every device.',
     note: 'Snap Spectacles, Lens Studio' },
-  { title: 'Veil AR', kind: 'AR glasses · Gaussian splats', video: 'video/projects/veil-ar.mp4', image: 'img/projects/veil-ar.webp',
+  { title: 'Veil AR', kind: 'AR glasses · Gaussian splats', video: 'video/projects/veil-ar.mp4', full: 'video/projects/veil-ar-full.mp4', image: 'img/projects/veil-ar.webp',
     line: 'A painting comes alive through Spectacles. Pinch and pull, and its world steps out as a 3D scene.',
     note: 'Built in 26 hours at SPECS Hack Brussels 2026' },
   { title: 'Histocaching', kind: 'AR · Android and iOS', image: 'img/projects/p1.webp',

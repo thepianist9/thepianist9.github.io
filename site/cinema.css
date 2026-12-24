@@ -140,6 +140,10 @@ main { position: relative; z-index: 1; }
 .archive .special-kind { text-transform: uppercase; }
 .others-toggle { margin: 8px 0 28px; }
 #other-projects[hidden] { display: none; }
+.special-watch { margin-top: 4px; font-size: .82rem; color: var(--sand); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--sand-3); }
+.special:focus-visible { outline: 1px solid var(--sand-3); outline-offset: 6px; }
+.project-dialog .case-media { object-fit: contain; background: #000; }
+.project-line { color: var(--sand-2); max-width: 62ch; }
 .archive ul { border-top: 1px solid var(--line); max-width: 1240px; }
 .archive li {
   display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 2fr) minmax(0, .8fr); gap: 4px 28px;
