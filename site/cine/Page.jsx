@@ -123,7 +123,6 @@ export function Skills() {
           ))}
         </dl>
       </div>
-      <p className="index" aria-hidden="true">_01</p>
     </section>
   )
 }
@@ -176,7 +175,6 @@ export function Work() {
             {c.result && <p className="result">{c.result}</p>}
             <button className="text-link" type="button" onClick={() => setOpenId(c.id)}>Read the case study</button>
           </div>
-          <p className="index" aria-hidden="true">_0{i + 2}</p>
         </article>
       ))}
       <div className="archive" id="projects" ref={archiveRef}>
