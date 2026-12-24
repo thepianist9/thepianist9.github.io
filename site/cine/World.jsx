@@ -57,7 +57,7 @@ function Post() {
         <Bloom intensity={0.65} luminanceThreshold={0.97} luminanceSmoothing={0.02} kernelSize={KernelSize.LARGE} />
         <Vignette offset={0.3} darkness={0.7} />
         <Noise premultiply blendFunction={BlendFunction.SOFT_LIGHT} opacity={0.2} />
-        <ToneMapping mode={ToneMappingMode.AGX} />
+        <ToneMapping mode={ToneMappingMode.NEUTRAL} />
       </EffectComposer>
   )
 }
