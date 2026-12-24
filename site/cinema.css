@@ -126,7 +126,7 @@ main { position: relative; z-index: 1; }
   background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, .92) 16%, rgba(0, 0, 0, .92) 84%, rgba(0, 0, 0, 0));
 }
 .archive .h2 { margin-bottom: 20px; }
-.specials { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 32px 24px; max-width: 1400px; border-top: 0 !important; margin-bottom: 40px; }
+.specials { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 32px 22px; max-width: 1400px; border-top: 0 !important; margin-bottom: 40px; }
 .archive li.special { display: grid; grid-template-columns: none; align-content: start; gap: 6px; padding: 0; border: 0; }
 .special-media { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 2px; background: #111; margin-bottom: 8px; }
 .special-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s; }
