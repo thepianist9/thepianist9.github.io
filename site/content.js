@@ -370,7 +370,7 @@ export const specialProjects = [
 
 // The rest, as a list behind "View other projects".
 export const archive = [
-  { title: 'Number-plate recognition', kind: 'Computer vision', line: 'OCR-based ANPR prototype for the Parkeze project.' },
+  { title: 'Number-plate recognition', image: 'img/projects/number-plate.webp', kind: 'Computer vision', line: 'OCR-based ANPR prototype for the Parkeze project.' },
   { title: 'Hybrid Spaces', image: 'img/projects/p5.webp', kind: 'AR + VR', line: 'A networked space between physical and digital, with live audio and video.' },
   { title: '3D Door Configurator', image: 'img/projects/p7.webp', kind: 'Web 3D', line: 'Customise doors with complex configurations in the browser.' },
   { title: 'Netflix Clone Recommender', image: 'img/projects/p6.webp', kind: 'Web + ML', line: 'Recommendations from the text similarity of descriptions.' },
