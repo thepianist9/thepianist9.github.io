@@ -62,6 +62,7 @@ export const experience = [
     company: 'Studio-Deussen',
     position: 'XR Software Engineer',
     duration: 'Feb 2025 – Present',
+    logo: 'img/experience/studio-deussen.webp',
     tasks: [
       'Designed and developed a mixed reality training application for Meta Quest 3, iterating on interaction and guidance design to make a fibrinogen medication administration process easy to learn for healthcare professionals.',
       'Developing an educational VR application for KreaFors, a University of Greifswald research project on inquiry-based learning, refined through ongoing trials with school classes.',
@@ -276,7 +277,7 @@ export const capabilities = [
 
 // Beat 4: one line per stop on the road; `metric` only where it was measured.
 export const stops = [
-  { company: 'Studio-Deussen', role: 'XR Software Engineer', when: '2025 – now',
+  { company: 'Studio-Deussen', role: 'XR Software Engineer', when: '2025 – now', logo: 'img/experience/studio-deussen-hd.png',
     line: 'Mixed-reality medical training on Meta Quest 3, and a VR learning lab trialled with school classes.' },
   { company: 'Fraunhofer HHI', role: 'Research Assistant', when: '2023 – 25', logo: 'img/experience/fraunhofer-hd.png',
     line: 'Real-time authoring for point clouds and 3D geometry, shared across VR, AR, tablet and desktop.' },
