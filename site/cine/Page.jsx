@@ -217,6 +217,7 @@ function ProjectCard({ p }) {
       <h4>{p.title}</h4>
       <p>{p.line}</p>
       {p.note && <p className="special-note">{p.note}</p>}
+      {p.credit && <p className="special-note"><a href={p.credit.href} target="_blank" rel="noreferrer">{p.credit.label}</a></p>}
       {p.link && <a className="text-link special-link" href={p.link.href} target="_blank" rel="noreferrer">{p.link.label}</a>}
     </li>
   )
