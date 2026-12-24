@@ -333,7 +333,7 @@ main { position: relative; z-index: 1; }
   transition: opacity .6s var(--ease), visibility 0s linear .6s;
 }
 /* the pinned case-study text steps aside while the project list is on screen */
-.archive-in-view .beat-case .frame, .archive-in-view .beat-case .index {
+.archive-in-view .beat-case .frame, .archive-in-view .beat-stop .frame, .archive-in-view .beat-stop .index {
   opacity: 0; visibility: hidden; pointer-events: none;
   transition: opacity .4s var(--ease), visibility 0s linear .4s;
 }
@@ -515,7 +515,6 @@ html[data-intro="scroll"] .hud-vert .hud-track i {
 }
 @media (max-width: 640px) {
   .hud-vert.is-first { display: flex; top: auto; bottom: 76px; right: 18px; }
-  .archive-in-view .hud-title { opacity: 0; }
   .archive { padding-top: 14vh; padding-bottom: 16vh; }
   .text-link, .hud a, .links a { padding-block: 6px; }
 }
@@ -541,3 +540,14 @@ html[data-intro="scroll"] .hud-vert .hud-track i {
   .index { font-size: 3.2rem; bottom: 52px; }
   .hud-title, .hud-vert { display: none; }
 }
+
+/* measured results, at the top of a case study */
+.case-numbers { display: grid; gap: 14px; margin-top: 8px; padding-top: 20px; border-top: 1px solid var(--line); }
+.case-numbers dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 24px; margin: 0; }
+.case-numbers dt { font: 600 2rem/1.1 var(--display); }
+.case-numbers dd { margin: 6px 0 0; font-size: .86rem; line-height: 1.45; color: var(--sand-2); }
+.case-numbers p { font-size: .82rem; color: var(--sand-3); }
+@media (max-width: 640px) { .case-numbers dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* the project cards have the page to themselves */
+.archive-in-view .hud-title, .archive-in-view .hud-links { opacity: 0; visibility: hidden; }

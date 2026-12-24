@@ -4,13 +4,13 @@ import { stops, caseStudies } from '../content'
 /* The set: one world laid out along -z, and the camera's path through it.
    Order matches the `data-shot` elements on the page:
 
-   0 hero · 1 skills · 2–6 experience gallery (one frame per role)
-   7–9 case studies (a vertical descent) · 10 references · 11 contact                       */
+   hero · skills · case studies (a vertical descent) · experience gallery
+   (one frame per role) · references · contact. shots.js has the indices. */
 
 const v = (x, y, z) => new Vector3(x, y, z)
 
 // Experience frames stand in a concave arc facing a point in front of them.
-const ARC = { centre: v(0, 0, -38), radius: 7.5, step: 0.4 }
+const ARC = { centre: v(0, 0, -74), radius: 7.5, step: 0.4 }
 const frames = stops.map((_, i) => {
   const a = (i - (stops.length - 1) / 2) * ARC.step
   const pos = v(Math.sin(a) * ARC.radius, 0, ARC.centre.z - Math.cos(a) * ARC.radius)
@@ -21,15 +21,12 @@ export const LAYOUT = {
   building: v(0, 0, 0),
   skills: v(0, 3.4, -22),
   frames,
-  // projects hang in one column, first at the top: after the left-to-right
-  // sweep of the experience arc, the camera turns and descends through them
-  screens: caseStudies.map((_, i) => v(2.2, 2.3 + (caseStudies.length - 1 - i) * 3.0, -74)),
+  // projects hang in one column, first at the top: the camera descends
+  // through them, then sweeps the experience arc from left to right
+  screens: caseStudies.map((_, i) => v(2.2, 2.3 + (caseStudies.length - 1 - i) * 3.0, -38)),
   voices: v(0, 1.8, -96),
   sun: v(0, -2.6, -150),
 }
-
-export const EXP_FIRST = 2
-export const CASE_FIRST = EXP_FIRST + stops.length
 
 /* Every shot that has a subject frames it the same way: the subject's
    centre sits in the middle of the right half of the screen, level with the
@@ -44,12 +41,12 @@ const TILE_MID = 1.5 * 1.61803398875 / 2
 const keys = [
   { p: v(-0.8, 1.1, 10.5), subject: v(0, 0.55, 0) },                            // hero: the name
   { p: v(-2.3, 3.7, -4.6), subject: LAYOUT.skills },                             // skills: the sphere
+  ...LAYOUT.screens.map(s => ({ p: v(0.2, s.y + 0.35, -30.5), subject: s, study: true })),   // case studies, top to bottom
   ...frames.map(f => ({                                                         // experience
     p: f.pos.clone().addScaledVector(f.normal, 4.6).add(v(0, 1.45, 0)),
     subject: f.pos.clone().add(v(0, TILE_MID, 0)),
   })),
-  ...LAYOUT.screens.map(s => ({ p: v(0.2, s.y + 0.35, -66.5), subject: s, study: true })),   // case studies, top to bottom
-  { p: v(0, 1.5, -86), t: v(0, 1.9, -96) },                                    // references
+  { p: v(0, 6, -88), t: v(0, 5.4, -98) },                                      // references: up and over the gallery
   { p: v(0, 2.4, -104), t: v(0, 1.4, -150) },                                  // contact: water fills the bottom half
 ]
 

@@ -3,7 +3,7 @@ import { profile, links, contactForm, capabilities, stops, caseStudies, specialP
 import { sendMessage } from '../lib/sendMessage'
 import { lenis, scrollToId, onProgress, useActiveShot, REDUCED } from './scroll'
 import { world } from './state'
-import { EXP_FIRST, CASE_FIRST } from './path'
+import { EXP_FIRST, CASE_FIRST, REF_SHOT, SHOT_LAST } from './shots'
 import { soundOn, onSound, toggleSound } from './sound'
 
 const email = links.find(l => l.icon === 'mail')
@@ -12,16 +12,20 @@ const go = id => e => { e.preventDefault(); scrollToId(id) }
 // Intro phase on <html data-intro>: name → text → scroll → done (CSS stages the reveal).
 const intro = phase => { document.documentElement.dataset.intro = phase }
 
+// The full opening plays once; people coming back get the page straight away.
+const SEEN = (() => { try { return !!localStorage.getItem('intro-seen') } catch { return false } })()
+const QUICK = REDUCED || SEEN
+
 /* ── Opening: "Hi, I'm…" on black, then the frame opens on the name ── */
 export function TitleCard() {
   const [phase, setPhase] = useState('in')            // in → out → gone
-  const [minDone, setMinDone] = useState(REDUCED)
+  const [minDone, setMinDone] = useState(QUICK)
   const [ready, setReady] = useState(world.ready)
   const done = useRef(false)
 
   useEffect(() => {
     lenis?.stop()
-    intro(REDUCED ? 'done' : 'name')
+    intro(QUICK ? 'done' : 'name')
     const onReady = () => setReady(true)
     addEventListener('world-ready', onReady)
     const a = setTimeout(() => setMinDone(true), 1800)
@@ -37,7 +41,8 @@ export function TitleCard() {
     setPhase('out')
     lenis?.start()
     setTimeout(() => setPhase('gone'), 1600)
-    if (REDUCED) return
+    try { localStorage.setItem('intro-seen', '1') } catch {}
+    if (QUICK) return
     // the dust gathers into the name (~3 s), then the line under it, then the scroll cue
     setTimeout(() => intro('text'), 2900)
     setTimeout(() => intro('scroll'), 4600)
@@ -138,7 +143,6 @@ export function Road() {
             <h3 className="h3">{s.role}</h3>
             <p className="cap"><b>{s.company}</b>{s.when}</p>
             <p>{s.line}</p>
-            {s.metric && <p className="result">Result: {s.metric}</p>}
           </div>
           <p className="index" aria-hidden="true">{s.when.match(/\d{4}/)?.[0]}</p>
         </article>
@@ -228,6 +232,7 @@ function CaseDialog({ study, onClose }) {
   useEffect(() => {
     const d = ref.current
     if (!d) return
+    dispatchEvent(new CustomEvent('world-pause', { detail: !!study }))
     if (study && !d.open) { d.showModal(); lenis?.stop() }
     if (!study && d.open) d.close()
   }, [study])
@@ -256,13 +261,22 @@ function CaseDialog({ study, onClose }) {
               ))}
             </div>
           )}
+          {study.numbers && (
+            <div className="case-numbers">
+              <dl>{study.numbers.map(n => <div key={n.value}><dt>{n.value}</dt><dd>{n.label}</dd></div>)}</dl>
+              <p>{study.measured}</p>
+            </div>
+          )}
           <div className="case-grid">
             <section><h4>Problem</h4><p>{study.problem}</p></section>
             <section><h4>Constraints</h4><ul>{study.constraints.map(c => <li key={c}>{c}</li>)}</ul></section>
             <section><h4>Approach</h4><ul>{study.approach.map(c => <li key={c}>{c}</li>)}</ul></section>
-            {study.result && <section><h4>Result</h4><p>{study.result}</p></section>}
+            {study.mine && <section><h4>My part</h4><p>{study.mine}</p></section>}
+            {study.result && !study.numbers && <section><h4>Result</h4><p>{study.result}</p></section>}
+            {study.limits && <section><h4>Limits</h4><p>{study.limits}</p></section>}
           </div>
           <p className="tech">{study.tags.join(', ')}</p>
+          {study.code && <a className="text-link" href={study.code} target="_blank" rel="noreferrer">See the code</a>}
         </article>
       )}
     </dialog>
@@ -346,8 +360,6 @@ export function useBeatFocus() {
 }
 
 /* ── HUD: the fixed frame around every shot ── */
-const SHOT_LAST = 11
-
 // True once the page has sat still for `ms`; any scroll, key or touch resets it.
 function useIdle(ms) {
   const [idle, setIdle] = useState(false)
@@ -362,8 +374,8 @@ function useIdle(ms) {
   return idle
 }
 // The section name in the bottom bar, from the shot index (counts follow content.js).
-const SECTION = i => i === 0 ? profile.role : i < EXP_FIRST ? 'Skills' : i < CASE_FIRST ? 'Experience'
-  : i < CASE_FIRST + caseStudies.length ? 'Projects' : i === CASE_FIRST + caseStudies.length ? 'References' : 'Contact'
+const SECTION = i => i === 0 ? profile.role : i < CASE_FIRST ? 'Skills' : i < EXP_FIRST ? 'Projects'
+  : i < REF_SHOT ? 'Experience' : i === REF_SHOT ? 'References' : 'Contact'
 
 export function HUD() {
   const active = useActiveShot()

@@ -4,7 +4,8 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useCursor } from '@react-three/drei'
 import { easing } from 'maath'
 import { stops } from '../content'
-import { LAYOUT, near, EXP_FIRST } from './path'
+import { LAYOUT, near } from './path'
+import { EXP_FIRST } from './shots'
 import { shot, scrollToShot } from './scroll'
 import { C } from './stage'
 
@@ -19,7 +20,7 @@ const W = 1.5, H = W * GOLDEN
 
 export function Gallery() {
   const g = useRef()
-  useFrame(() => { if (g.current) g.current.visible = shot.t > EXP_FIRST - 0.5 && shot.t < EXP_FIRST + stops.length + 0.6 })
+  useFrame(() => { if (g.current) g.current.visible = shot.t > EXP_FIRST - 0.7 && shot.t < EXP_FIRST + stops.length + 0.6 })
   return <group ref={g}>{LAYOUT.frames.map((f, i) => <Tile key={stops[i].company} i={i} stop={stops[i]} frame={f} />)}</group>
 }
 

@@ -4,16 +4,17 @@ import { useFrame } from '@react-three/fiber'
 import { Image, useVideoTexture } from '@react-three/drei'
 import { easing } from 'maath'
 import { caseStudies } from '../content'
-import { LAYOUT, near, CASE_FIRST } from './path'
-import { shot } from './scroll'
+import { LAYOUT, near } from './path'
+import { CASE_FIRST, EXP_FIRST } from './shots'
+import { shot, useActiveShot } from './scroll'
 import { C, Glow, NeonEdge, setNeon } from './stage'
 
-/* Beat 5, "Case studies": three screens stacked in a column over the water, each
+/* Case studies: screens stacked in a column over the water, each
    showing its headset capture. A capture shows its poster and a play mark, and
    plays only while hovered (or after a tap/click, which toggles it). Without a
    capture, the screen shows a still or a titled placeholder card. The current
    one leans in and lights up. */
-const CAMERA_STOP = new Vector3(0.2, 2.15, -66.5)
+const CAMERA_STOP = new Vector3(0.2, 2.15, -30.5)
 const W = 3.6, H = 2.1
 const TOUCH = matchMedia('(pointer: coarse)').matches // on phones a video loads when tapped, not up front
 
@@ -32,7 +33,7 @@ function Screen({ i, study }) {
     const on = near(shot.t, CASE_FIRST + i)
     const g = group.current
     if (!g) return
-    g.visible = shot.t > CASE_FIRST - 2.5
+    g.visible = shot.t > CASE_FIRST - 0.8 && shot.t < EXP_FIRST + 0.5
     easing.damp3(g.scale, [1 + on * 0.12, 1 + on * 0.12, 1], 0.3, dt)
     easing.damp(g.position, 'y', pos.y + on * 0.15, 0.3, dt)
     if (halo.current) halo.current.material.opacity = on * 0.12
@@ -48,7 +49,7 @@ function Screen({ i, study }) {
       </mesh>
       <NeonEdge w={W + 0.14} h={H + 0.14} z={0.0} edgeRef={edge} />
       <Suspense fallback={<Placeholder study={study} />}>
-        {study.video ? <VideoFace url={study.video} poster={study.image} />
+        {study.video ? <VideoFace i={i} url={study.video} poster={study.image} />
           : study.platforms ? <PlatformGrid platforms={study.platforms} />
           : study.image ? <group>
               <Image url={study.image} scale={[W, H]} toneMapped={false} />
@@ -60,19 +61,16 @@ function Screen({ i, study }) {
   )
 }
 
-function VideoFace({ url, poster }) {
-  const tex = useVideoTexture(url, { muted: true, loop: true, start: false, crossOrigin: 'anonymous', playsInline: true, preload: TOUCH ? 'metadata' : 'auto' })
+// The poster is there from the start; the video itself is fetched only once its
+// screen is the one in view (on phones: once tapped), so nobody downloads
+// captures they never reach.
+function VideoFace({ i, url, poster }) {
+  const active = useActiveShot() === CASE_FIRST + i
   const [hover, setHover] = useState(false)
   const [pinned, setPinned] = useState(false) // toggled by tap/click
   const playing = hover || pinned
-  const started = useRef(false)
-  if (playing) started.current = true
-
-  useEffect(() => {
-    const v = tex.image
-    if (playing) v.play().catch(() => {})
-    else v.pause()
-  }, [playing, tex])
+  const wanted = useRef(false)
+  if (playing || (active && !TOUCH)) wanted.current = true
 
   useEffect(() => {
     if (!hover) return
@@ -82,17 +80,35 @@ function VideoFace({ url, poster }) {
 
   return (
     <group>
-      <mesh
+      <Image url={poster} scale={[W, H]} toneMapped={false} raycast={() => null} />
+      <mesh visible={false}
         onPointerOver={e => { e.stopPropagation(); if (e.pointerType === 'mouse') setHover(true) }}
         onPointerOut={() => setHover(false)}
         onClick={e => { e.stopPropagation(); setPinned(p => !p) }}>
         <planeGeometry args={[W, H]} />
-        <meshBasicMaterial map={tex} toneMapped={false} />
       </mesh>
-      {/* the poster covers the video until it has played once */}
-      {poster && !started.current && <Image url={poster} scale={[W, H]} position={[0, 0, 0.002]} toneMapped={false} raycast={() => null} />}
+      {wanted.current && <Suspense fallback={null}><Video url={url} playing={playing} /></Suspense>}
       {!playing && <PlayMark />}
     </group>
+  )
+}
+
+function Video({ url, playing }) {
+  const tex = useVideoTexture(url, { muted: true, loop: true, start: false, crossOrigin: 'anonymous', playsInline: true, preload: 'auto' })
+  const [started, setStarted] = useState(false) // the poster shows until a frame has played
+  useEffect(() => {
+    const v = tex.image
+    const on = () => setStarted(true)
+    v.addEventListener('timeupdate', on, { once: true })
+    if (playing) v.play().catch(() => {})
+    else v.pause()
+    return () => v.removeEventListener('timeupdate', on)
+  }, [playing, tex])
+  return (
+    <mesh visible={started} position={[0, 0, 0.002]} raycast={() => null}>
+      <planeGeometry args={[W, H]} />
+      <meshBasicMaterial map={tex} toneMapped={false} />
+    </mesh>
   )
 }
 
@@ -141,7 +157,8 @@ function PlatformGrid({ platforms }) {
 
 // Thin HUD-style text over a still: kicker, title and one underlined stat in
 // a dark band at the top, facts as outlined tabs along the bottom.
-function TextOverlay({ kicker, title, label, facts = [], stat }) {
+const NONE = []
+function TextOverlay({ kicker, title, label, facts = NONE, stat }) {
   const tex = useMemo(() => {
     const cw = 2048, ch = Math.round(cw * H / W), m = 72
     const c = document.createElement('canvas'); c.width = cw; c.height = ch
@@ -195,7 +212,7 @@ function TextOverlay({ kicker, title, label, facts = [], stat }) {
     const t = new CanvasTexture(c)
     t.colorSpace = SRGBColorSpace
     return t
-  }, [kicker, title, facts, stat])
+  }, [kicker, title, label, facts, stat])
   return (
     <mesh position={[0, 0, 0.003]} raycast={() => null}>
       <planeGeometry args={[W, H]} />

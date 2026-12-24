@@ -6,6 +6,7 @@ Plan and decisions: [`docs/BRIEF.md`](docs/BRIEF.md). Checks and results: [`docs
 ```bash
 npm install
 npm run dev       # local dev server
+npm test          # content files exist, page order matches the camera
 npm run build     # production build to dist/
 npm run deploy    # build and publish to the gh-pages branch
 ```
@@ -19,6 +20,7 @@ site/cinema.css         the whole look (Sunny Beach Day palette on Ink Black)
 site/App.jsx            page + lazy 3D world
 site/cine/Page.jsx      the eight beats as real HTML (each beat is a `data-shot`)
 site/cine/scroll.js     Lenis smooth scroll; which shot the camera is on
+site/cine/shots.js      where each section starts in the shot list
 site/cine/path.js       world layout + camera keyframes (one per data-shot, same order)
 site/cine/World.jsx     canvas, camera rig, follow spotlight, post-processing
 site/cine/*.jsx         PointCloud (the name), WordSphere (skills), Gallery (experience), Screens (case studies), Finale (sun)

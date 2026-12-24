@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { AdditiveBlending, CanvasTexture, Color, SRGBColorSpace } from 'three'
-import { Environment, Lightformer, MeshReflectorMaterial } from '@react-three/drei'
+import { Environment, Lightformer } from '@react-three/drei'
 
 /* Shared pieces of the film set: the "Sunny Beach Day" palette as light,
    a wet reflective floor, the studio light rig every metal surface
@@ -12,19 +12,6 @@ export const SMALL = matchMedia('(max-width: 760px)').matches
 export const C = {
   ink: '#000000', teal: '#3a3a3a', sand: '#f2f2f2', orange: '#ffffff', brandy: '#444444',
   tealLight: '#bdbdbd', orangeLight: '#e6e6e6',
-}
-
-export function Floor({ y = -1, z = -90, size = 420, color = '#050505', strength = 50 }) {
-  return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, y, z]} receiveShadow>
-      <planeGeometry args={[size, size]} />
-      <MeshReflectorMaterial
-        blur={[400, 120]} resolution={SMALL ? 512 : 1024} mixBlur={1} mixStrength={strength}
-        roughness={1} depthScale={1.2} minDepthThreshold={0.4} maxDepthThreshold={1.4}
-        color={color} metalness={0.7}
-      />
-    </mesh>
-  )
 }
 
 // Neutral key from above, a white strip to one side, a cool rim light behind.

@@ -1,4 +1,4 @@
-import { Suspense, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { Vector3 } from 'three'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { PerformanceMonitor, PerspectiveCamera, Sparkles } from '@react-three/drei'
@@ -23,12 +23,19 @@ const TOUCH = matchMedia('(pointer: coarse)').matches
 
 export function World() {
   const [dpr, setDpr] = useState(1.5)
+  // nothing to draw while a case study covers the page: rest the GPU
+  const [paused, setPaused] = useState(false)
+  useEffect(() => {
+    const on = e => setPaused(e.detail)
+    addEventListener('world-pause', on)
+    return () => removeEventListener('world-pause', on)
+  }, [])
   const top = TOUCH ? 1.5 : 2   // phones have dense screens and small GPUs
   return (
-    <Canvas className="world" dpr={dpr} flat
+    <Canvas className="world" dpr={dpr} flat frameloop={paused ? 'demand' : 'always'}
       gl={{ antialias: false, powerPreference: 'high-performance', alpha: false, preserveDrawingBuffer: import.meta.env.DEV }}
       eventSource={document.getElementById('root')} eventPrefix="client">
-      <PerformanceMonitor onIncline={() => setDpr(Math.min(top, devicePixelRatio))} onDecline={() => setDpr(1)} />
+      {!paused && <PerformanceMonitor onIncline={() => setDpr(Math.min(top, devicePixelRatio))} onDecline={() => setDpr(1)} />}
       <color attach="background" args={[STAGE]} />
       <fog attach="fog" args={[STAGE, 8, 30]} />
       <Rig />
@@ -48,7 +55,7 @@ export function World() {
   )
 }
 
-// Bloom, vignette, grain, AgX. Float buffers where the GPU allows, so
+// Bloom, vignette, grain, neutral tone mapping. Float buffers where the GPU allows, so
 // emissive materials glow in their own colour.
 function Post() {
   const gl = useThree(s => s.gl)

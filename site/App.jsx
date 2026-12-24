@@ -27,8 +27,8 @@ export function App() {
       <main>
         <Hero />
         <Skills />
-        <Road />
         <Work />
+        <Road />
         <Voices />
         <Contact />
       </main>

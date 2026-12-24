@@ -14,11 +14,10 @@ function openingFrame() {
     transformIndexHtml(html) {
       const frame = `
 <div class="title-card" aria-hidden="true"><div class="bar bar-top"></div><div class="bar bar-bottom"></div>
-<div class="title-card-inner"><p class="title-card-name">${esc(profile.name)}</p><div class="title-card-progress"><span></span></div></div></div>
+<div class="title-card-inner"><p class="title-card-name">Hi, I'm</p><div class="title-card-progress"><span></span></div></div></div>
 <main><section class="beat beat-hero is-active" id="top" data-shot><div class="frame">
 <h1 class="headline">${esc(profile.hook)}</h1>
-<p class="cap"><b>${esc(profile.role)}</b>${esc(profile.sub)}</p>
-<p class="note">${esc(profile.open)}</p></div></section></main>`
+<p class="cap"><b>${esc(profile.role)}</b></p></div></section></main>`
       return html.replace('<div id="root"></div>', `<div id="root">${frame}</div>`)
     },
   }
