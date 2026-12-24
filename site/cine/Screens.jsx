@@ -49,7 +49,10 @@ function Screen({ i, study }) {
       <Suspense fallback={<Placeholder study={study} />}>
         {study.video ? <VideoFace url={study.video} poster={study.image} />
           : study.platforms ? <PlatformGrid platforms={study.platforms} />
-          : study.image ? <Image url={study.image} scale={[W, H]} toneMapped={false} />
+          : study.image ? <group>
+              <Image url={study.image} scale={[W, H]} toneMapped={false} />
+              {study.overlay && <TextOverlay {...study.overlay} />}
+            </group>
           : <Placeholder study={study} />}
       </Suspense>
     </group>
@@ -110,14 +113,15 @@ function PlatformGrid({ platforms }) {
         // cover-crop each figure into its tile
         const s = Math.max(tw / im.width, th / im.height), sw = tw / s, sh = th / s
         g.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, x, y, tw, th)
-        // big, solid label in the tile's lower-left corner, readable from a distance
+        // a thin label on a dark tab in the tile's lower-left corner
         const label = platforms[i].name.toUpperCase()
-        g.font = '700 84px "Barlow Condensed", Inter, sans-serif'
-        const padX = 28, bh = 104, bx = x + 24, by = y + th - bh - 24
+        g.font = '300 44px Inter, sans-serif'
+        g.letterSpacing = '6px'
+        const padX = 22, bh = 68, bx = x + 22, by = y + th - bh - 22
         const lw = g.measureText(label).width + padX * 2
-        g.fillStyle = 'rgba(0,0,0,.88)'; g.fillRect(bx, by, lw, bh)
-        g.fillStyle = '#f2f2f2'; g.fillRect(bx, by, 8, bh)
-        g.textBaseline = 'middle'; g.fillText(label, bx + padX + 4, by + bh / 2 + 4)
+        g.fillStyle = 'rgba(0,0,0,.78)'; g.fillRect(bx, by, lw, bh)
+        g.fillStyle = '#f2f2f2'; g.fillRect(bx, by, 3, bh)
+        g.textBaseline = 'middle'; g.fillText(label, bx + padX + 2, by + bh / 2 + 3)
       })
       const t = new CanvasTexture(c)
       t.colorSpace = SRGBColorSpace
@@ -130,6 +134,56 @@ function PlatformGrid({ platforms }) {
     <mesh>
       <planeGeometry args={[W, H]} />
       <meshBasicMaterial map={tex} toneMapped={false} />
+    </mesh>
+  )
+}
+
+// Thin HUD-style text over a still: kicker, title and one underlined stat in
+// a dark band at the top, facts as outlined tabs along the bottom.
+function TextOverlay({ kicker, title, facts = [], stat }) {
+  const tex = useMemo(() => {
+    const cw = 2048, ch = Math.round(cw * H / W), m = 72
+    const c = document.createElement('canvas'); c.width = cw; c.height = ch
+    const g = c.getContext('2d')
+    let grad = g.createLinearGradient(0, 0, 0, 360)
+    grad.addColorStop(0, 'rgba(0,0,0,.82)'); grad.addColorStop(1, 'rgba(0,0,0,0)')
+    g.fillStyle = grad; g.fillRect(0, 0, cw, 360)
+    grad = g.createLinearGradient(0, ch - 300, 0, ch)
+    grad.addColorStop(0, 'rgba(0,0,0,0)'); grad.addColorStop(1, 'rgba(0,0,0,.85)')
+    g.fillStyle = grad; g.fillRect(0, ch - 300, cw, 300)
+
+    g.textBaseline = 'alphabetic'
+    g.fillStyle = 'rgba(242,242,242,.7)'; g.font = '300 36px Inter, sans-serif'; g.letterSpacing = '8px'
+    if (kicker) g.fillText(kicker.toUpperCase(), m, m + 36)
+    g.fillStyle = '#f2f2f2'; g.font = '300 68px Inter, sans-serif'; g.letterSpacing = '0px'
+    if (title) g.fillText(title, m, m + 130)
+
+    // facts as thin outlined tabs, bottom left
+    g.font = '300 34px Inter, sans-serif'; g.letterSpacing = '2px'
+    let x = m
+    const y = ch - m - 58
+    facts.forEach(f => {
+      const w = g.measureText(f).width + 44
+      g.strokeStyle = 'rgba(242,242,242,.55)'; g.lineWidth = 2; g.strokeRect(x, y, w, 58)
+      g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x, y, w, 58)
+      g.fillStyle = '#f2f2f2'; g.fillText(f, x + 22, y + 40)
+      x += w + 16
+    })
+    // the stat, top right corner
+    if (stat) {
+      g.font = '300 44px Inter, sans-serif'; g.letterSpacing = '2px'
+      const w = g.measureText(stat).width
+      g.fillStyle = '#f2f2f2'; g.fillText(stat, cw - m - w, m + 40)
+      g.fillRect(cw - m - w, m + 60, w, 2)
+    }
+    const t = new CanvasTexture(c)
+    t.colorSpace = SRGBColorSpace
+    return t
+  }, [kicker, title, facts, stat])
+  return (
+    <mesh position={[0, 0, 0.003]} raycast={() => null}>
+      <planeGeometry args={[W, H]} />
+      <meshBasicMaterial map={tex} transparent depthWrite={false} toneMapped={false} />
     </mesh>
   )
 }
