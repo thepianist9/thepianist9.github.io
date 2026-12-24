@@ -95,12 +95,6 @@ export function Hero() {
       <div className="frame">
         <h1 className="headline">{profile.hook}</h1>
         <p className="cap"><b>{profile.role}</b>{profile.sub}</p>
-        <p className="links">
-          <a href="#work" onClick={go('work')}>Special projects</a>
-          <a href={email.href}>Email</a>
-          {links.filter(l => l !== email).map(l => <a key={l.label} href={l.href} target="_blank" rel="noreferrer">{l.label}</a>)}
-        </p>
-        <p className="note">{profile.open}</p>
       </div>
     </section>
   )

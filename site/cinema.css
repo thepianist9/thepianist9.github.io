@@ -242,6 +242,7 @@ main { position: relative; z-index: 1; }
 .cap { font: 400 .9rem/1.45 var(--body); color: var(--sand); max-width: 44ch; }
 .cap b { display: block; font-weight: 600; }
 .cap::after { content: ''; display: block; width: 14px; height: 1px; margin-top: 10px; background: var(--sand); }
+.beat-hero .cap::after { content: none; }
 .entry { border-top: 0; padding-top: 0; }
 .entry p:not(.cap):not(.result) { font-size: .92rem; }
 .links { font: 600 .82rem/1 var(--body); gap: 8px 18px; }
