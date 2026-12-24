@@ -140,14 +140,27 @@ function PlatformGrid({ platforms }) {
 
 // Thin HUD-style text over a still: kicker, title and one underlined stat in
 // a dark band at the top, facts as outlined tabs along the bottom.
-function TextOverlay({ kicker, title, facts = [], stat }) {
+function TextOverlay({ kicker, title, label, facts = [], stat }) {
   const tex = useMemo(() => {
     const cw = 2048, ch = Math.round(cw * H / W), m = 72
     const c = document.createElement('canvas'); c.width = cw; c.height = ch
     const g = c.getContext('2d')
-    let grad = g.createLinearGradient(0, 0, 0, 360)
-    grad.addColorStop(0, 'rgba(0,0,0,.82)'); grad.addColorStop(1, 'rgba(0,0,0,0)')
-    g.fillStyle = grad; g.fillRect(0, 0, cw, 360)
+    let grad
+    if (kicker || title || stat) {
+      grad = g.createLinearGradient(0, 0, 0, 360)
+      grad.addColorStop(0, 'rgba(0,0,0,.82)'); grad.addColorStop(1, 'rgba(0,0,0,0)')
+      g.fillStyle = grad; g.fillRect(0, 0, cw, 360)
+    }
+    // label: the same thin tab as the platform grid, bottom left
+    if (label) {
+      g.font = '300 44px Inter, sans-serif'; g.letterSpacing = '6px'
+      const text = label.toUpperCase(), padX = 22, bh = 68, bx = 22 + 12, by = ch - bh - 34
+      const lw = g.measureText(text).width + padX * 2
+      g.fillStyle = 'rgba(0,0,0,.78)'; g.fillRect(bx, by, lw, bh)
+      g.fillStyle = '#f2f2f2'; g.fillRect(bx, by, 3, bh)
+      g.textBaseline = 'middle'; g.fillText(text, bx + padX + 2, by + bh / 2 + 3)
+      g.textBaseline = 'alphabetic'
+    }
     if (facts.length) {
       grad = g.createLinearGradient(0, ch - 300, 0, ch)
       grad.addColorStop(0, 'rgba(0,0,0,0)'); grad.addColorStop(1, 'rgba(0,0,0,.85)')

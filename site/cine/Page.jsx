@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { profile, links, contactForm, capabilities, stops, caseStudies, archive, references } from '../content'
+import { profile, links, contactForm, capabilities, stops, caseStudies, specialProjects, archive, references } from '../content'
 import { sendMessage } from '../lib/sendMessage'
 import { lenis, scrollToId, onProgress, useActiveShot, REDUCED } from './scroll'
 import { world } from './state'
@@ -49,6 +49,7 @@ export function TitleCard() {
 /* ── Navigation ── */
 const NAV = [
   { id: 'work', label: 'Work' },
+  { id: 'projects', label: 'Projects' },
   { id: 'experience', label: 'Experience' },
   { id: 'skills', label: 'Skills' },
   { id: 'contact', label: 'Contact' },
@@ -150,6 +151,7 @@ export function Work() {
   const study = caseStudies.find(c => c.id === openId)
   const archiveRef = useRef()
   const [shown, setShown] = useState(0)
+  const [showOthers, setShowOthers] = useState(false)
   // The case-study text is pinned on screen; hide it while the project
   // list scrolls through, so the two never overlap.
   useEffect(() => {
@@ -174,9 +176,16 @@ export function Work() {
           <p className="index" aria-hidden="true">_0{i + 2}</p>
         </article>
       ))}
-      <div className="archive" ref={archiveRef}>
-        <h3 className="h2">Other projects</h3>
-        <div className="archive-body">
+      <div className="archive" id="projects" ref={archiveRef}>
+        <h3 className="h2">Special projects</h3>
+        <ul className="specials">
+          {specialProjects.map(p => <SpecialCard key={p.title} p={p} />)}
+        </ul>
+        <button className="text-link others-toggle" type="button" aria-expanded={showOthers} aria-controls="other-projects"
+          onClick={() => setShowOthers(o => !o)}>
+          {showOthers ? 'Hide other projects' : 'View other projects'}
+        </button>
+        <div className="archive-body" id="other-projects" hidden={!showOthers}>
           <ul>
             {archive.map((a, i) => (
               <li key={a.title} tabIndex={0} className={i === shown ? 'is-shown' : ''}
@@ -196,6 +205,28 @@ export function Work() {
       </div>
       <CaseDialog study={study} onClose={() => setOpenId(null)} />
     </section>
+  )
+}
+
+// A special-project card: poster, plays its clip while hovered (tap toggles).
+function SpecialCard({ p }) {
+  const v = useRef()
+  const play = () => v.current?.play().catch(() => {})
+  const pause = () => v.current?.pause()
+  return (
+    <li className="special" onMouseEnter={play} onMouseLeave={pause}
+      onClick={() => v.current && (v.current.paused ? play() : pause())}>
+      <div className="special-media">
+        {p.video
+          ? <video ref={v} src={p.video} poster={p.image} muted loop playsInline preload="none" />
+          : <img src={p.image} alt="" loading="lazy" />}
+        {p.video && <span className="special-play" aria-hidden="true" />}
+      </div>
+      <p className="special-kind">{p.kind}</p>
+      <h4>{p.title}</h4>
+      <p>{p.line}</p>
+      {p.note && <p className="special-note">{p.note}</p>}
+    </li>
   )
 }
 

@@ -330,7 +330,7 @@ export const caseStudies = [
     id: 'mercedes', kicker: 'Automotive VR', title: 'Mercedes-Benz In-Car VR', platform: 'Pico Neo 3', year: '2022', org: 'Mercedes-Benz AG',
     image: 'img/projects/p2.webp', video: null, // TODO(brief §2.1)
     // text drawn over the still on its 3D screen
-    overlay: { title: 'The landscape follows the real road' },
+    overlay: { label: 'The landscape follows the real road' },
     problem: 'Passengers wearing VR in a moving car need a virtual world that follows the real road.',
     constraints: ['Standalone headset', 'Any road network', 'Steady frame rate to avoid motion sickness'],
     approach: ['Procedural landscape placed relative to the road, from Mapbox data and the MB VR-SDK', 'Automated placement of trees and grass along any road', 'Level of detail and on-demand rendering'],
@@ -339,9 +339,24 @@ export const caseStudies = [
   },
 ]
 
-// The rest, as an archive list under the case studies.
+// Special projects: cards under the case studies. `video` plays on hover.
+export const specialProjects = [
+  { title: 'Synesthe', kind: 'Mixed reality · Accessibility', video: 'video/projects/synesthe.mp4', image: 'img/projects/synesthe.webp',
+    line: 'Live captions beside every speaker on Meta Quest 3, with a signing avatar and sign to speech, all on the headset.',
+    note: 'Meta VR Start Developer Competition 2026' },
+  { title: 'HomeSight', kind: 'AR glasses · Smart home', video: 'video/projects/homesight.mp4', image: 'img/projects/homesight.webp',
+    line: 'The sounds of a smart home shown where they happen, with a live doorbell call and a pinch to control every device.',
+    note: 'Snap Spectacles, Lens Studio' },
+  { title: 'Veil AR', kind: 'AR glasses · Gaussian splats', video: 'video/projects/veil-ar.mp4', image: 'img/projects/veil-ar.webp',
+    line: 'A painting comes alive through Spectacles. Pinch and pull, and its world steps out as a 3D scene.',
+    note: 'Built in 26 hours at SPECS Hack Brussels 2026' },
+  { title: 'Histocaching', kind: 'AR · Android and iOS', image: 'img/projects/p1.webp',
+    line: 'Location-based AR tours that put historical buildings and their archives back where they stood.',
+    note: 'TU Dresden' },
+]
+
+// The rest, as a list behind "View other projects".
 export const archive = [
-  { title: 'Histocaching', image: 'img/projects/p1.webp', kind: 'AR', line: 'Historical buildings and their archives, back where they stood in Dresden.' },
   { title: 'Immigration vs Emigration VR', image: 'img/projects/p3.webp', kind: 'Data visualisation', line: "Germany's migration data as an immersive Quest 2 visualisation." },
   { title: 'Bird Song Classification', image: 'img/projects/p4.webp', kind: 'Computer vision', line: 'ResNet-50 multi-label classifier on mel-spectrograms.' },
   { title: 'Number-plate recognition', kind: 'Computer vision', line: 'OCR-based ANPR prototype for the Parkeze project.' },
