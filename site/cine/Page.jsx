@@ -58,8 +58,7 @@ export function TitleCard() {
 
 /* ── Navigation ── */
 const NAV = [
-  { id: 'work', label: 'Special projects' },
-  { id: 'projects', label: 'Other projects' },
+  { id: 'work', label: 'Projects' },
   { id: 'experience', label: 'Experience' },
   { id: 'skills', label: 'Skills' },
   { id: 'contact', label: 'Contact' },
@@ -167,7 +166,7 @@ export function Work() {
   }, [])
   return (
     <section className="work" id="work" aria-labelledby="work-title">
-      <h2 id="work-title" className="sr-only">Special projects</h2>
+      <h2 id="work-title" className="sr-only">Projects</h2>
       {caseStudies.map((c, i) => (
         <article key={c.id} className="beat beat-case" data-shot>
           <div className="frame entry">
@@ -181,7 +180,6 @@ export function Work() {
         </article>
       ))}
       <div className="archive" id="projects" ref={archiveRef}>
-        <h3 className="h2">Other projects</h3>
         <ul className="specials">
           {specialProjects.map(p => <ProjectCard key={p.title} p={p} />)}
         </ul>
@@ -365,7 +363,7 @@ function useIdle(ms) {
 }
 // The section name in the bottom bar, from the shot index (counts follow content.js).
 const SECTION = i => i === 0 ? profile.role : i < EXP_FIRST ? 'Skills' : i < CASE_FIRST ? 'Experience'
-  : i < CASE_FIRST + caseStudies.length ? 'Special projects' : i === CASE_FIRST + caseStudies.length ? 'References' : 'Contact'
+  : i < CASE_FIRST + caseStudies.length ? 'Projects' : i === CASE_FIRST + caseStudies.length ? 'References' : 'Contact'
 
 export function HUD() {
   const active = useActiveShot()
