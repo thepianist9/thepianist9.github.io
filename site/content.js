@@ -337,6 +337,15 @@ export const caseStudies = [
     result: 'Roughly 60% lower frame cost on standalone hardware, with the visual quality intact.',
     tags: ['Unity 3D', 'C#', 'MB VR-SDK', 'Mapbox', 'LOD'],
   },
+  {
+    id: 'histocaching', kicker: 'AR · Cultural heritage', title: 'Histocaching: Geheim!', platform: 'Android · iOS', year: '2021 – 22', org: 'TU Dresden',
+    image: 'img/projects/p1.webp', video: null,
+    problem: 'Stories from the archives belong to real places on campus, but walking past a building tells you nothing about what happened there.',
+    constraints: ['Outdoors, on everyday phones', 'Android and iOS from one code base', 'Archive material that needs context to make sense'],
+    approach: ['Location-based histocaches that lead visitors from building to building', 'AR Foundation overlays historical views and archive documents on the buildings themselves', 'Walking routes and maps with Mapbox'],
+    result: 'Released as Geheim!, a campus tour on the Stasi at TU Dresden, with the Stasi Records Archive Dresden and the TU Dresden University Archive.',
+    tags: ['Unity 3D', 'AR Foundation', 'Mapbox', 'Android', 'iOS'],
+  },
 ]
 
 // Special projects: cards under the case studies. `video` is a short silent
@@ -351,9 +360,6 @@ export const specialProjects = [
   { title: 'Veil AR', kind: 'AR glasses · Gaussian splats', video: 'video/projects/veil-ar.mp4', full: 'video/projects/veil-ar-full.mp4', image: 'img/projects/veil-ar.webp',
     line: 'A painting comes alive through Spectacles. Pinch and pull, and its world steps out as a 3D scene.',
     note: 'Built in 26 hours at SPECS Hack Brussels 2026' },
-  { title: 'Histocaching', kind: 'AR · Android and iOS', image: 'img/projects/p1.webp',
-    line: 'Location-based AR tours that put historical buildings and their archives back where they stood.',
-    note: 'TU Dresden' },
 ]
 
 // The rest, as a list behind "View other projects".
