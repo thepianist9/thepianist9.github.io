@@ -100,7 +100,7 @@ function PlatformGrid({ platforms }) {
     const load = src => new Promise((ok, no) => { const im = new window.Image(); im.onload = () => ok(im); im.onerror = no; im.src = src })
     Promise.all(platforms.map(p => load(p.image))).then(imgs => {
       if (!live) return
-      const cw = 1600, ch = Math.round(cw * H / W), gap = 10
+      const cw = 2048, ch = Math.round(cw * H / W), gap = 12
       const c = document.createElement('canvas'); c.width = cw; c.height = ch
       const g = c.getContext('2d')
       g.fillStyle = '#0b0b0b'; g.fillRect(0, 0, cw, ch)
@@ -110,11 +110,14 @@ function PlatformGrid({ platforms }) {
         // cover-crop each figure into its tile
         const s = Math.max(tw / im.width, th / im.height), sw = tw / s, sh = th / s
         g.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, x, y, tw, th)
+        // big, solid label in the tile's lower-left corner, readable from a distance
         const label = platforms[i].name.toUpperCase()
-        g.font = '600 34px "Barlow Condensed", Inter, sans-serif'
-        const lw = g.measureText(label).width + 28
-        g.fillStyle = 'rgba(0,0,0,.72)'; g.fillRect(x + 18, y + th - 62, lw, 44)
-        g.fillStyle = '#f2f2f2'; g.fillText(label, x + 32, y + th - 28)
+        g.font = '700 84px "Barlow Condensed", Inter, sans-serif'
+        const padX = 28, bh = 104, bx = x + 24, by = y + th - bh - 24
+        const lw = g.measureText(label).width + padX * 2
+        g.fillStyle = 'rgba(0,0,0,.88)'; g.fillRect(bx, by, lw, bh)
+        g.fillStyle = '#f2f2f2'; g.fillRect(bx, by, 8, bh)
+        g.textBaseline = 'middle'; g.fillText(label, bx + padX + 4, by + bh / 2 + 4)
       })
       const t = new CanvasTexture(c)
       t.colorSpace = SRGBColorSpace
