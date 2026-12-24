@@ -13,7 +13,7 @@ export const profile = {
   // The cinematic hero: one short line, then the detail.
   hook: 'I work at the intersection of 3D and computer vision.',
   sub: 'XR software engineer at Studio-Deussen in Berlin. Before that, digital twins at Fraunhofer HHI, in-car VR at Mercedes-Benz and AR apps at TU Dresden.',
-  open: 'Open to XR and computer vision roles, and to doctoral research.',
+  open: "I'd love to hear from you, whether it's a project, a collaboration or just a hello.",
   // TODO(brief §2.7): drop the CV PDF in public/ and set its path here to show the download button.
   cv: null,
   summary:
