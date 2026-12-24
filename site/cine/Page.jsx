@@ -3,6 +3,7 @@ import { profile, links, contactForm, capabilities, stops, caseStudies, specialP
 import { sendMessage } from '../lib/sendMessage'
 import { lenis, scrollToId, onProgress, useActiveShot, REDUCED } from './scroll'
 import { world } from './state'
+import { EXP_FIRST, CASE_FIRST } from './path'
 import { soundOn, onSound, toggleSound } from './sound'
 
 const email = links.find(l => l.icon === 'mail')
@@ -48,8 +49,8 @@ export function TitleCard() {
 
 /* ── Navigation ── */
 const NAV = [
-  { id: 'work', label: 'Work' },
-  { id: 'projects', label: 'Projects' },
+  { id: 'work', label: 'Special projects' },
+  { id: 'projects', label: 'Other projects' },
   { id: 'experience', label: 'Experience' },
   { id: 'skills', label: 'Skills' },
   { id: 'contact', label: 'Contact' },
@@ -95,7 +96,7 @@ export function Hero() {
         <h1 className="headline">{profile.hook}</h1>
         <p className="cap"><b>{profile.role}</b>{profile.sub}</p>
         <p className="links">
-          <a href="#work" onClick={go('work')}>Selected work</a>
+          <a href="#work" onClick={go('work')}>Special projects</a>
           <a href={email.href}>Email</a>
           {links.filter(l => l !== email).map(l => <a key={l.label} href={l.href} target="_blank" rel="noreferrer">{l.label}</a>)}
         </p>
@@ -152,7 +153,6 @@ export function Work() {
   const archiveRef = useRef()
   const [shown, setShown] = useState(0)
   const [showOthers, setShowOthers] = useState(false)
-  const [openProject, setOpenProject] = useState(null)
   // The case-study text is pinned on screen; hide it while the project
   // list scrolls through, so the two never overlap.
   useEffect(() => {
@@ -164,7 +164,7 @@ export function Work() {
   }, [])
   return (
     <section className="work" id="work" aria-labelledby="work-title">
-      <h2 id="work-title" className="sr-only">Selected work</h2>
+      <h2 id="work-title" className="sr-only">Special projects</h2>
       {caseStudies.map((c, i) => (
         <article key={c.id} className="beat beat-case" data-shot>
           <div className="frame entry">
@@ -178,13 +178,13 @@ export function Work() {
         </article>
       ))}
       <div className="archive" id="projects" ref={archiveRef}>
-        <h3 className="h2">Special projects</h3>
+        <h3 className="h2">Other projects</h3>
         <ul className="specials">
-          {specialProjects.map(p => <SpecialCard key={p.title} p={p} onOpen={() => setOpenProject(p)} />)}
+          {specialProjects.map(p => <ProjectCard key={p.title} p={p} />)}
         </ul>
         <button className="text-link others-toggle" type="button" aria-expanded={showOthers} aria-controls="other-projects"
           onClick={() => setShowOthers(o => !o)}>
-          {showOthers ? 'Hide other projects' : 'View other projects'}
+          {showOthers ? 'Show fewer projects' : 'View more projects'}
         </button>
         <div className="archive-body" id="other-projects" hidden={!showOthers}>
           <ul>
@@ -205,61 +205,20 @@ export function Work() {
         </div>
       </div>
       <CaseDialog study={study} onClose={() => setOpenId(null)} />
-      <ProjectDialog project={openProject} onClose={() => setOpenProject(null)} />
     </section>
   )
 }
 
-// A special-project card: poster, plays its short clip while hovered. A click
-// opens the full video when there is one (else toggles the clip, e.g. on touch).
-function SpecialCard({ p, onOpen }) {
-  const v = useRef()
-  const play = () => v.current?.play().catch(() => {})
-  const pause = () => v.current?.pause()
-  const open = () => { pause(); onOpen() }
+// An other-project card: a still, the kind, title, one line and a note.
+function ProjectCard({ p }) {
   return (
-    <li className="special" onMouseEnter={play} onMouseLeave={pause}
-      tabIndex={p.full ? 0 : undefined} role={p.full ? 'button' : undefined}
-      aria-label={p.full ? `Watch the ${p.title} video` : undefined}
-      onKeyDown={e => { if (p.full && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open() } }}
-      onClick={() => p.full ? open() : v.current && (v.current.paused ? play() : pause())}>
-      <div className="special-media">
-        {p.video
-          ? <video ref={v} src={p.video} poster={p.image} muted loop playsInline preload="none" />
-          : <img src={p.image} alt="" loading="lazy" />}
-        {p.video && <span className="special-play" aria-hidden="true" />}
-      </div>
+    <li className="special">
+      <div className="special-media"><img src={p.image} alt="" loading="lazy" /></div>
       <p className="special-kind">{p.kind}</p>
       <h4>{p.title}</h4>
       <p>{p.line}</p>
       {p.note && <p className="special-note">{p.note}</p>}
-      {p.full && <span className="special-watch">Watch the video</span>}
     </li>
-  )
-}
-
-// The full video of a special project, with sound and controls.
-function ProjectDialog({ project, onClose }) {
-  const ref = useRef()
-  useEffect(() => {
-    const d = ref.current
-    if (!d) return
-    if (project && !d.open) { d.showModal(); lenis?.stop() }
-    if (!project && d.open) d.close()
-  }, [project])
-  return (
-    <dialog ref={ref} className="case-dialog project-dialog" onClose={() => { lenis?.start(); onClose() }}
-      onClick={e => { if (e.target === ref.current) ref.current.close() }}>
-      {project && (
-        <article>
-          <button className="text-link dialog-close" type="button" onClick={() => ref.current.close()}>Close</button>
-          <p className="when">{[project.kind, project.note].filter(Boolean).join(', ')}</p>
-          <h3 className="h2">{project.title}</h3>
-          <video src={project.full} poster={project.image} controls autoPlay playsInline className="case-media" />
-          <p className="project-line">{project.line}</p>
-        </article>
-      )}
-    </dialog>
   )
 }
 
@@ -401,7 +360,9 @@ function useIdle(ms) {
   }, [ms])
   return idle
 }
-const SECTION = i => i === 0 ? profile.role : i === 1 ? 'Skills' : i <= 6 ? 'Experience' : i <= 9 ? 'Selected work' : i === 10 ? 'References' : 'Contact'
+// The section name in the bottom bar, from the shot index (counts follow content.js).
+const SECTION = i => i === 0 ? profile.role : i < EXP_FIRST ? 'Skills' : i < CASE_FIRST ? 'Experience'
+  : i < CASE_FIRST + caseStudies.length ? 'Special projects' : i === CASE_FIRST + caseStudies.length ? 'References' : 'Contact'
 
 export function HUD() {
   const active = useActiveShot()

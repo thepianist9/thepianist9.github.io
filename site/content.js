@@ -38,7 +38,7 @@ export const contactForm = {
 
 export const nav = [
   { id: 'experience', label: 'Experience' },
-  { id: 'projects', label: 'Work' },
+  { id: 'projects', label: 'Projects' },
   { id: 'toolset', label: 'Skills' },
   { id: 'contact', label: 'Contact' },
 ]
@@ -349,13 +349,12 @@ export const caseStudies = [
   },
 ]
 
-// Special projects: cards under the case studies. `video` is a short silent
-// preview that plays on hover; `full` is the long video, opened on click.
+// Other projects: still cards under the special projects (the case studies).
 export const specialProjects = [
-  { title: 'Synesthe', kind: 'Mixed reality · Accessibility', video: 'video/projects/synesthe.mp4', full: 'video/projects/synesthe-full.mp4', image: 'img/projects/synesthe.webp',
+  { title: 'Synesthe', kind: 'Mixed reality · Accessibility', image: 'img/projects/synesthe.webp',
     line: 'Live captions beside every speaker on Meta Quest 3, with a signing avatar and sign to speech, all on the headset.',
     note: 'Meta VR Start Developer Competition 2026' },
-  { title: 'Veil AR', kind: 'AR glasses · Gaussian splats', video: 'video/projects/veil-ar.mp4', full: 'video/projects/veil-ar-full.mp4', image: 'img/projects/veil-ar.webp',
+  { title: 'Veil AR', kind: 'AR glasses · Gaussian splats', image: 'img/projects/veil-ar.webp',
     line: 'A painting comes alive through Spectacles. Pinch and pull, and its world steps out as a 3D scene.',
     note: 'Built in 26 hours at SPECS Hack Brussels 2026' },
   { title: 'Immigration vs Emigration VR', kind: 'VR · Data visualisation', image: 'img/projects/p3.webp',
