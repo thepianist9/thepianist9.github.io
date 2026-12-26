@@ -1,16 +1,18 @@
 import { useMemo, useRef } from 'react'
 import { BufferAttribute, BufferGeometry, CanvasTexture } from 'three'
 import { useFrame } from '@react-three/fiber'
+import { SKILLS_SHOT } from './shots'
 import { REDUCED, shot } from './scroll'
 import { near } from './path'
 import { SMALL } from './stage'
+import { LOW } from './quality'
 
 /* Background texture: a sparse field of monospace characters hanging in the
    dark around the camera, drifting slowly upward and scrambling from one
    glyph to the next, like a terminal thinking. One draw call: every point
    picks its glyph from an 8 × 8 atlas in the shader. */
 const GLYPHS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz*+'
-const COUNT = SMALL ? 450 : 900
+const COUNT = SMALL || LOW ? 450 : 900
 const BOX = { x: 16, yMin: 0.4, yMax: 9.5, zFrom: 2, zTo: -28 }   // relative to the camera
 
 export function GlyphField() {
@@ -40,7 +42,7 @@ export function GlyphField() {
     m.uniforms.uPx.value = 210 * state.viewport.dpr
     m.uniforms.uCam.value = state.camera.position.z
     // the field thins out around the skills shot, so the words read clearly
-    m.uniforms.uCalm.value = near(shot.t, 1)
+    m.uniforms.uCalm.value = near(shot.t, SKILLS_SHOT)
   })
 
   return (
@@ -94,6 +96,7 @@ const FRAG = /* glsl */ `
     if (a < 0.01) discard;
     vec3 col = mix(vec3(0.95), vec3(1.0) * 1.3, vHot);
     gl_FragColor = vec4(col, a * (1.0 + vHot * 1.5));
+    #include <colorspace_fragment>
   }
 `
 

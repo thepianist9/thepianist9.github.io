@@ -5,6 +5,7 @@ import { Billboard, Text, useCursor } from '@react-three/drei'
 import { easing } from 'maath'
 import { capabilities } from '../content'
 import { LAYOUT, near } from './path'
+import { SKILLS_SHOT } from './shots'
 import { shot, REDUCED } from './scroll'
 
 /* Skills, as on the original site: every tool on one slowly turning sphere
@@ -27,7 +28,9 @@ export function WordSphere() {
   }, [])
 
   useFrame((state, dt) => {
-    if (root.current) root.current.visible = near(shot.t, 1) > 0.02
+    if (!root.current) return
+    root.current.visible = near(shot.t, SKILLS_SHOT) > 0.02
+    if (!root.current.visible) return
     if (spin.current && !REDUCED) spin.current.rotation.y += dt * 0.1
     if (root.current) {
       easing.damp(root.current.rotation, 'x', state.pointer.y * -0.2, 0.5, dt)
@@ -54,7 +57,7 @@ function Word({ children, ...props }) {
   useCursor(hovered)
   useFrame((state, dt) => {
     const t = text.current
-    if (!t) return
+    if (!t || near(shot.t, SKILLS_SHOT) <= 0.02) return
     const z = t.getWorldPosition(tmp).z - LAYOUT.skills.z
     // only the front of the sphere shows, so words never stack into a smudge
     const depth = Math.min(1, Math.max(0, (z + R) / (2 * R)))
@@ -63,9 +66,9 @@ function Word({ children, ...props }) {
     t.visible = depth > 0.48
     // brighter as it nears the viewer, with an occasional twinkle up front;
     // only the closest words pass white, so the glow stays on a few at a time
-    const near = Math.pow(front, 3)
-    const twinkle = REDUCED ? 0 : Math.pow(Math.max(0, Math.sin(state.clock.elapsedTime * rate + phase)), 24) * near
-    t.color = colour.setScalar(hovered ? 1.5 : 0.9 + near * 0.35 + twinkle * 0.9)
+    const close = Math.pow(front, 3)
+    const twinkle = REDUCED ? 0 : Math.pow(Math.max(0, Math.sin(state.clock.elapsedTime * rate + phase)), 24) * close
+    t.color = colour.setScalar(hovered ? 1.5 : 0.9 + close * 0.35 + twinkle * 0.9)
     const s = hovered ? 1.25 : 1
     easing.damp3(t.scale, [s, s, s], 0.15, dt)
   })

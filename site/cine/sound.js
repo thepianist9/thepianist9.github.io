@@ -6,6 +6,7 @@
    click, tap or key press, so until then it waits for the first one. */
 
 const KEY = 'sound'
+const VOLUME = 0.8
 let ctx, master, verb, on = false
 const listeners = new Set()
 
@@ -43,7 +44,10 @@ function build() {
   master = ctx.createGain()
   master.gain.value = 0
   const comp = ctx.createDynamicsCompressor()
-  master.connect(comp).connect(ctx.destination)
+  // overall volume, set after the compressor so it scales exactly
+  const volume = ctx.createGain()
+  volume.gain.value = VOLUME
+  master.connect(comp).connect(volume).connect(ctx.destination)
 
   verb = ctx.createConvolver()
   verb.buffer = impulse(5, 2.6)

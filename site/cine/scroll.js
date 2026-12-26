@@ -77,8 +77,8 @@ export function scrollToShot(i, { lock = false } = {}) {
 
 /* Gentle section lock: when scrolling settles near a beat, ease it to the
    framing the camera was designed for. Proximity only, so long blocks
-   (the project archive) still scroll freely. The opening and skills shots
-   are left to `glide` instead, which never pulls back against you. */
+   (the project archive) still scroll freely. The opening and the
+   experience overview are left to `glide` instead, which never pulls back against you. */
 let snap
 export async function enableSnap() {
   if (!lenis || snap) return
@@ -91,9 +91,9 @@ export async function enableSnap() {
   glide()
 }
 
-/* Between the name and the skills the dust is mid-flight, so stopping there
-   leaves the shot unfinished; stopping a little past skills cuts the
-   cluster off. Both are settled here. When the wheel or finger lets go in that
+/* Between the name and the experience overview the dust is mid-flight, so stopping there
+   leaves the shot unfinished; stopping a little past it cuts
+   the cards off. Both are settled here. When the wheel or finger lets go in that
    stretch, carry on the way you were going: the glide picks up at roughly
    the speed you left it and takes longer the further it has to go, and any
    new input takes over again at once. */
@@ -110,8 +110,8 @@ function glide() {
     timer = setTimeout(() => {
       const t = shot.t
       if (t <= 0.03 || t >= 1.5) return
-      // between the name and skills: carry on the way you were going;
-      // just past skills: settle back so the whole cluster is in frame
+      // between the name and the overview: carry on the way you were going;
+      // just past it: settle back so all its cards are in frame
       const to = t >= 0.97 ? centre(1) : dir > 0 ? centre(1) : 0
       if (Math.abs(to - scrollY) < 3) return
       const dist = Math.abs(to - scrollY)

@@ -1,11 +1,11 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
-import { CanvasTexture, SRGBColorSpace, Vector3 } from 'three'
+import { CanvasTexture, SRGBColorSpace, Vector3, VideoTexture } from 'three'
 import { useFrame } from '@react-three/fiber'
-import { Image, useVideoTexture } from '@react-three/drei'
+import { Image } from '@react-three/drei'
 import { easing } from 'maath'
 import { caseStudies } from '../content'
 import { LAYOUT, near } from './path'
-import { CASE_FIRST, EXP_FIRST } from './shots'
+import { CASE_FIRST, SKILLS_SHOT } from './shots'
 import { shot, useActiveShot } from './scroll'
 import { C, Glow, NeonEdge, setNeon } from './stage'
 
@@ -14,7 +14,7 @@ import { C, Glow, NeonEdge, setNeon } from './stage'
    plays only while hovered (or after a tap/click, which toggles it). Without a
    capture, the screen shows a still or a titled placeholder card. The current
    one leans in and lights up. */
-const CAMERA_STOP = new Vector3(0.2, 2.15, -30.5)
+const CAMERA_STOP = new Vector3(0.2, 2.15, -66.5)
 const W = 3.6, H = 2.1
 const TOUCH = matchMedia('(pointer: coarse)').matches // on phones a video loads when tapped, not up front
 
@@ -33,7 +33,8 @@ function Screen({ i, study }) {
     const on = near(shot.t, CASE_FIRST + i)
     const g = group.current
     if (!g) return
-    g.visible = shot.t > CASE_FIRST - 0.8 && shot.t < EXP_FIRST + 0.5
+    g.visible = shot.t > CASE_FIRST - 0.6 && shot.t < SKILLS_SHOT + 0.5
+    if (!g.visible) return
     easing.damp3(g.scale, [1 + on * 0.12, 1 + on * 0.12, 1], 0.3, dt)
     easing.damp(g.position, 'y', pos.y + on * 0.15, 0.3, dt)
     if (halo.current) halo.current.material.opacity = on * 0.12
@@ -90,16 +91,32 @@ function VideoFace({ i, url, poster }) {
         onClick={e => { e.stopPropagation(); setPinned(p => !p) }}>
         <planeGeometry args={[W, H]} />
       </mesh>
-      {wanted.current && <Suspense fallback={null}><Video url={url} playing={playing} /></Suspense>}
+      {wanted.current && <Video url={url} playing={playing} />}
       {!playing && <PlayMark />}
     </group>
   )
 }
 
+// A muted, looping video as a texture. (drei's useVideoTexture does the same,
+// but brings a 1.4 MB streaming library along.)
+function useVideo(url) {
+  const [tex, setTex] = useState(null)
+  useEffect(() => {
+    const v = document.createElement('video')
+    Object.assign(v, { crossOrigin: 'anonymous', muted: true, loop: true, playsInline: true, preload: 'auto', src: url })
+    const t = new VideoTexture(v)
+    t.colorSpace = SRGBColorSpace
+    setTex(t)
+    return () => { v.pause(); v.removeAttribute('src'); v.load(); t.dispose() }
+  }, [url])
+  return tex
+}
+
 function Video({ url, playing }) {
-  const tex = useVideoTexture(url, { muted: true, loop: true, start: false, crossOrigin: 'anonymous', playsInline: true, preload: 'auto' })
+  const tex = useVideo(url)
   const [started, setStarted] = useState(false) // the poster shows until a frame has played
   useEffect(() => {
+    if (!tex) return
     const v = tex.image
     const on = () => setStarted(true)
     v.addEventListener('timeupdate', on, { once: true })
@@ -107,6 +124,7 @@ function Video({ url, playing }) {
     else v.pause()
     return () => v.removeEventListener('timeupdate', on)
   }, [playing, tex])
+  if (!tex) return null
   return (
     <mesh visible={started} position={[0, 0, 0.002]} raycast={() => null}>
       <planeGeometry args={[W, H]} />

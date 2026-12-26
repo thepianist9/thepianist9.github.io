@@ -3,7 +3,7 @@ import { profile, links, contactForm, capabilities, stops, caseStudies, specialP
 import { sendMessage } from '../lib/sendMessage'
 import { lenis, scrollToId, onProgress, useActiveShot, REDUCED } from './scroll'
 import { world } from './state'
-import { EXP_FIRST, CASE_FIRST, REF_SHOT, SHOT_LAST } from './shots'
+import { OVERVIEW_COUNT, CASE_FIRST, SKILLS_SHOT, REF_SHOT, SHOT_LAST } from './shots'
 import { soundOn, onSound, toggleSound } from './sound'
 
 const email = links.find(l => l.icon === 'mail')
@@ -12,27 +12,36 @@ const go = id => e => { e.preventDefault(); scrollToId(id) }
 // Intro phase on <html data-intro>: name → text → scroll → done (CSS stages the reveal).
 const intro = phase => { document.documentElement.dataset.intro = phase }
 
-// The full opening plays once; people coming back get the page straight away.
-const SEEN = (() => { try { return !!localStorage.getItem('intro-seen') } catch { return false } })()
-const QUICK = REDUCED || SEEN
-
-/* ── Opening: "Hi, I'm…" on black, then the frame opens on the name ── */
+/* ── Opening: "Hi, I'm.." typed on black, over and over until the 3D world is
+   ready, then the frame opens on the name. It always finishes the line it is
+   typing, so the words are never cut off. ── */
+const HELLO = "Hi, I'm.."
+const KEY_MS = 110, HOLD_MS = 450      // per letter, and the rest on the full line
 export function TitleCard() {
   const [phase, setPhase] = useState('in')            // in → out → gone
-  const [minDone, setMinDone] = useState(QUICK)
+  const [typed, setTyped] = useState(REDUCED ? HELLO.length : 0)
   const [ready, setReady] = useState(world.ready)
   const done = useRef(false)
 
   useEffect(() => {
     lenis?.stop()
-    intro(QUICK ? 'done' : 'name')
+    intro(REDUCED ? 'done' : 'name')
     const onReady = () => setReady(true)
     addEventListener('world-ready', onReady)
-    const a = setTimeout(() => setMinDone(true), 1800)
     const b = setTimeout(finish, 9000)
-    return () => { removeEventListener('world-ready', onReady); clearTimeout(a); clearTimeout(b) }
+    return () => { removeEventListener('world-ready', onReady); clearTimeout(b) }
   }, [])
-  useEffect(() => { if (minDone && ready) finish() }, [minDone, ready])
+  useEffect(() => {
+    if (done.current) return
+    const full = typed === HELLO.length
+    if (full && REDUCED) { if (ready) finish(); return }
+    const id = setTimeout(() => {
+      if (!full) setTyped(typed + 1)
+      else if (ready) finish()
+      else setTyped(0)
+    }, full ? HOLD_MS : KEY_MS)
+    return () => clearTimeout(id)
+  }, [typed, ready])
 
   function finish() {
     if (done.current) return
@@ -41,12 +50,12 @@ export function TitleCard() {
     setPhase('out')
     lenis?.start()
     setTimeout(() => setPhase('gone'), 1600)
-    try { localStorage.setItem('intro-seen', '1') } catch {}
-    if (QUICK) return
-    // the dust gathers into the name (~3 s), then the line under it, then the scroll cue
-    setTimeout(() => intro('text'), 2900)
-    setTimeout(() => intro('scroll'), 4600)
-    setTimeout(() => intro('done'), 9000)
+    if (REDUCED) return
+    // one thing at a time: the dust gathers into the name (4 s), then the
+    // text beside it, then the scroll cue
+    setTimeout(() => intro('text'), 4000)
+    setTimeout(() => intro('scroll'), 5800)
+    setTimeout(() => intro('done'), 10400)
   }
 
   if (phase === 'gone') return null
@@ -54,7 +63,7 @@ export function TitleCard() {
     <div className={`title-card ${phase === 'out' ? 'is-out' : ''}`} aria-hidden="true">
       <div className="bar bar-top" /><div className="bar bar-bottom" />
       <div className="title-card-inner">
-        <p className="title-card-name">Hi, I'm<span className="title-card-dots"><i>.</i><i>.</i><i>.</i></span></p>
+        <p className="title-card-name">{HELLO.slice(0, typed)}<span className="untyped">{HELLO.slice(typed)}</span></p>
         <div className={`title-card-progress ${ready ? 'is-ready' : ''}`}><span /></div>
       </div>
     </div>
@@ -63,12 +72,26 @@ export function TitleCard() {
 
 /* ── Navigation ── */
 const NAV = [
-  { id: 'work', label: 'Projects' },
   { id: 'experience', label: 'Experience' },
+  { id: 'work', label: 'Projects' },
   { id: 'skills', label: 'Skills' },
   { id: 'contact', label: 'Contact' },
 ]
+// The section at the middle of the screen, so its link can glow (none on the opening).
+function useCurrentSection() {
+  const [current, setCurrent] = useState(null)
+  useEffect(() => {
+    const io = new IntersectionObserver(entries => entries.forEach(e => {
+      setCurrent(c => e.isIntersecting ? e.target.id : c === e.target.id ? null : c)
+    }), { rootMargin: '-50% 0px -50% 0px' })
+    NAV.forEach(n => { const el = document.getElementById(n.id); if (el) io.observe(el) })
+    return () => io.disconnect()
+  }, [])
+  return current
+}
+
 export function Nav() {
+  const current = useCurrentSection()
   const bar = useRef()
   const [open, setOpen] = useState(false)
   useEffect(() => onProgress(p => { if (bar.current) bar.current.style.transform = `scaleX(${p})` }), [])
@@ -81,7 +104,7 @@ export function Nav() {
         {open ? 'Close' : 'Menu'}
       </button>
       <nav id="nav-links" aria-label="Sections">
-        {NAV.map(n => <a key={n.id} href={`#${n.id}`} onClick={e => { setOpen(false); go(n.id)(e) }}>{n.label}</a>)}
+        {NAV.map(n => <a key={n.id} href={`#${n.id}`} aria-current={current === n.id ? 'true' : undefined} onClick={e => { setOpen(false); go(n.id)(e) }}>{n.label}</a>)}
         {profile.cv && <a href={profile.cv} download>CV</a>}
       </nav>
     </header>
@@ -132,11 +155,21 @@ export function Skills() {
   )
 }
 
-/* ── Experience: one stop on the road per role ── */
+/* ── Experience: the latest roles together, then one stop per role ── */
 export function Road() {
   return (
     <section className="road" id="experience" aria-labelledby="exp-title">
-      <h2 id="exp-title" className="sr-only">Experience</h2>
+      <div className="beat beat-overview" data-shot>
+        <div className="frame">
+          <h2 id="exp-title" className="h2">Experience</h2>
+          {/* wide screens show these as the 3D cards */}
+          <ul className="overview-list">
+            {stops.slice(0, OVERVIEW_COUNT).map(s => (
+              <li key={s.company}><strong>{s.company}</strong><span>{s.role}</span><span>{s.when}</span></li>
+            ))}
+          </ul>
+        </div>
+      </div>
       {stops.map((s, i) => (
         <article key={s.company} className="beat beat-stop" data-shot>
           <div className="frame entry">
@@ -175,9 +208,12 @@ export function Work() {
           <div className="frame entry">
             <h3 className="h3">{c.title}</h3>
             <p className="cap"><b>{c.kicker}</b>{[c.platform, c.year].filter(Boolean).join(', ')}</p>
-            <p>{c.problem}</p>
-            {c.result && <p className="result">{c.result}</p>}
-            <button className="text-link" type="button" onClick={() => setOpenId(c.id)}>Read the case study</button>
+            <p>{c.does}</p>
+            <p className="result">{c.use}</p>
+            <div className="case-links">
+              <button className="text-link" type="button" onClick={() => setOpenId(c.id)}>Read the case study</button>
+              {c.links && <ExtLink {...c.links[0]} />}
+            </div>
           </div>
         </article>
       ))}
@@ -195,7 +231,7 @@ export function Work() {
               <li key={a.title} tabIndex={0} className={i === shown ? 'is-shown' : ''}
                 onPointerEnter={() => setShown(i)} onFocus={() => setShown(i)}>
                 {a.image && <img className="archive-thumb" src={a.image} alt="" loading="lazy" />}
-                <strong>{a.title}</strong><span>{a.line}</span><span className="kind">{a.kind}</span>
+                <strong>{a.href ? <ExtLink label={a.title} href={a.href} /> : a.title}</strong><span>{a.line}</span><span className="kind">{a.kind}</span>
               </li>
             ))}
           </ul>
@@ -210,6 +246,10 @@ export function Work() {
       <CaseDialog study={study} onClose={() => setOpenId(null)} />
     </section>
   )
+}
+
+function ExtLink({ label, href }) {
+  return <a className="text-link" href={href} target="_blank" rel="noreferrer">{label}</a>
 }
 
 // An other-project card: a still, the kind, title, one line and a note.
@@ -268,7 +308,8 @@ function CaseDialog({ study, onClose }) {
             </div>
           )}
           <div className="case-grid">
-            <section><h4>Problem</h4><p>{study.problem}</p></section>
+            <section><h4>What it does</h4><p>{study.does}</p></section>
+            <section><h4>How it is used</h4><p>{study.use}</p></section>
             <section><h4>Constraints</h4><ul>{study.constraints.map(c => <li key={c}>{c}</li>)}</ul></section>
             <section><h4>Approach</h4><ul>{study.approach.map(c => <li key={c}>{c}</li>)}</ul></section>
             {study.mine && <section><h4>My part</h4><p>{study.mine}</p></section>}
@@ -276,7 +317,7 @@ function CaseDialog({ study, onClose }) {
             {study.limits && <section><h4>Limits</h4><p>{study.limits}</p></section>}
           </div>
           <p className="tech">{study.tags.join(', ')}</p>
-          {study.code && <a className="text-link" href={study.code} target="_blank" rel="noreferrer">See the code</a>}
+          {study.links && <div className="case-links">{study.links.map(l => <ExtLink key={l.href} {...l} />)}</div>}
         </article>
       )}
     </dialog>
@@ -358,32 +399,15 @@ export function useBeatFocus() {
     document.querySelectorAll('[data-shot]').forEach((el, i) => el.classList.toggle('is-active', i === active))
   }, [active])
 }
-
-/* ── HUD: the fixed frame around every shot ── */
-// True once the page has sat still for `ms`; any scroll, key or touch resets it.
-function useIdle(ms) {
-  const [idle, setIdle] = useState(false)
-  useEffect(() => {
-    let timer
-    const poke = () => { setIdle(false); clearTimeout(timer); timer = setTimeout(() => setIdle(true), ms) }
-    const evs = ['scroll', 'wheel', 'touchstart', 'keydown']
-    evs.forEach(e => addEventListener(e, poke, { passive: true }))
-    poke()
-    return () => { clearTimeout(timer); evs.forEach(e => removeEventListener(e, poke)) }
-  }, [ms])
-  return idle
-}
 // The section name in the bottom bar, from the shot index (counts follow content.js).
-const SECTION = i => i === 0 ? profile.role : i < CASE_FIRST ? 'Skills' : i < EXP_FIRST ? 'Projects'
-  : i < REF_SHOT ? 'Experience' : i === REF_SHOT ? 'References' : 'Contact'
+const SECTION = i => i === 0 ? profile.role : i < CASE_FIRST ? 'Experience' : i < SKILLS_SHOT ? 'Projects'
+  : i < REF_SHOT ? 'Skills' : i === REF_SHOT ? 'References' : 'Contact'
 
 export function HUD() {
   const active = useActiveShot()
-  const idle = useIdle(2600)
-  const hint = idle && active < SHOT_LAST
   return (
     <div className="hud" aria-hidden="true">
-      <p className={`hud-vert ${hint ? 'is-idle' : ''} ${active === 0 ? 'is-first' : ''}`}>Scroll<span className="hud-track"><i /></span></p>
+      <p className={`hud-vert ${active === SHOT_LAST ? 'is-last' : ''} ${active === 0 ? 'is-first' : ''}`}>Scroll<span className="hud-track"><i /></span></p>
       <p className="hud-title" key={SECTION(active)}>{SECTION(active)}</p>
       <p className="hud-links">
         {links.map(l => <a key={l.label} href={l.href} tabIndex={-1} target={l.href.startsWith('http') ? '_blank' : undefined} rel="noreferrer">{l.label.toLowerCase()}</a>)}

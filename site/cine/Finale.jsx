@@ -3,10 +3,13 @@ import { CircleGeometry, PlaneGeometry, RepeatWrapping, TextureLoader, Vector2, 
 import { useFrame, useLoader } from '@react-three/fiber'
 import { Water } from 'three/examples/jsm/objects/Water.js'
 import { LAYOUT, SHOT_COUNT } from './path'
-import { EXP_FIRST, CASE_FIRST } from './shots'
+import { EXP_FIRST, EXP_OVERVIEW, CASE_FIRST, SKILLS_SHOT } from './shots'
 import { shot, REDUCED } from './scroll'
 import { world } from './state'
 import { SMALL } from './stage'
+import { START, LOW, quality } from './quality'
+
+const RES = SMALL ? 256 : START.water
 
 const smooth = x => x * x * (3 - 2 * x)
 
@@ -63,6 +66,10 @@ function makeWater(normals, geometry, { res = 512, edge = null, reflect = 0.3, r
         vec3 lit = outgoingLight * uBright;
         gl_FragColor = vec4( max( lit - uFloor, 0.0 ) / ( 1.0 - uFloor ) * spot, alpha );`)
   }
+  // the mirror redraws the whole scene: slower devices do it every other frame
+  const mirror = w.onBeforeRender
+  let n = 0
+  w.onBeforeRender = (...args) => { if (n++ % quality().waterEvery === 0) mirror(...args) }
   m.uniforms.size.value = 1.6
   m.needsUpdate = true
   w.rotation.x = -Math.PI / 2
@@ -79,14 +86,18 @@ function useNormals() {
 export function Ocean() {
   const normals = useNormals()
   const water = useMemo(() => {
-    const w = makeWater(normals, new PlaneGeometry(320, 320), { res: SMALL ? 256 : 512 })
+    const w = makeWater(normals, new PlaneGeometry(320, 320), { res: RES })
     w.position.set(0, 0.03, -260)
+    // nothing hangs above this water to reflect, so a low, bright moon ahead
+    // of the camera lights the waves; without it the surface is pure black
+    w.material.uniforms.sunColor.value.setScalar(LOW ? 1.5 : 2.6)
+    w.material.uniforms.sunDirection.value.set(0.1, 0.18, -1).normalize()
     return w
   }, [normals])
   const g = useRef()
   useFrame((_, dt) => {
     if (g.current) g.current.visible = Math.round(shot.t) === SHOT_COUNT - 1
-    if (!REDUCED) water.material.uniforms.time.value += dt * 0.35
+    if (g.current?.visible && !REDUCED) water.material.uniforms.time.value += dt * 0.35
   })
   return <group ref={g}><primitive object={water} /></group>
 }
@@ -99,6 +110,7 @@ function puddleSpots() {
     const p = f.pos.clone().addScaledVector(f.normal, 1.1)
     out.push({ shot: EXP_FIRST + i, x: p.x, z: p.z, r: 1.9 })
   })
+  out.push({ shot: EXP_OVERVIEW, x: LAYOUT.overview.x, z: LAYOUT.overview.z + 1.5, r: 6.5, reflect: 0.35, ripple: 0.3 })   // one wide pool under the overview
   LAYOUT.screens.forEach((s, i) => out.push({ shot: CASE_FIRST + i, x: s.x, z: s.z + 0.8, r: 2.8 })) // under each screen
   return out
 }
@@ -106,7 +118,7 @@ function puddleSpots() {
 export function Puddles() {
   const normals = useNormals()
   const puddles = useMemo(() => puddleSpots().map(p => {
-    const w = makeWater(normals, new CircleGeometry(p.r, 64), { res: SMALL ? 256 : 512, edge: p, reflect: p.reflect, ripple: p.ripple })
+    const w = makeWater(normals, new CircleGeometry(p.r, 64), { res: RES, edge: p, reflect: p.reflect, ripple: p.ripple })
     w.position.set(p.x, 0.04, p.z)
     // drawn before everything else, so subjects always stand on the water, never under it
     w.renderOrder = -1
@@ -126,23 +138,24 @@ export function Puddles() {
 
 /* Open water across the whole floor, black except for a soft oval of light
    around the subject, so only the water near it shows. */
-function useOpenWater({ spot, reflect, ripple }) {
+function useOpenWater({ spot, reflect, ripple, y = 0.03 }) {
   const normals = useNormals()
   return useMemo(() => {
-    const w = makeWater(normals, new PlaneGeometry(240, 240), { res: SMALL ? 256 : 512, reflect, ripple, bright: spot })
-    w.position.set(0, 0.03, -80)
+    const w = makeWater(normals, new PlaneGeometry(240, 240), { res: RES, reflect, ripple, bright: spot })
+    w.position.set(0, y, -80)
     // drawn before everything else, so subjects always stand on the water
     w.renderOrder = -1
     return w
   }, [normals])
 }
 
-/* Under the name. It is there from the first frame but near black; the
+/* Under the name, a little below it, so the letters hover over their
+   reflection. It is there from the first frame but near black; the
    letters light it as they form (PointCloud assembles over 4 s), so DAVID's
    reflection fades in with the name, and fades out again as the points
    scatter on scroll. */
 export function HeroWater() {
-  const water = useOpenWater({ spot: { x: 0, z: 2.6, rx: 3.8, rz: 3.0 }, reflect: 0.1, ripple: 1.6 })
+  const water = useOpenWater({ spot: { x: 0, z: 3.4, rx: 5.2, rz: 4.4 }, reflect: 0.35, ripple: 0.8, y: -0.32 })
   useFrame((_, dt) => {
     water.visible = Math.round(shot.t) === 0
     if (!water.visible) return
@@ -154,11 +167,11 @@ export function HeroWater() {
     const landing = REDUCED ? 1 : smooth(Math.min(1, Math.max(0, (since - 3.6) / 1.6)))
     const swell = REDUCED ? 0 : Math.exp(-Math.pow((since - 4.9) / 0.6, 2)) * 0.1
     const lit = (landing + swell) * (1 - smooth(Math.min(1, Math.max(0, (shot.t - 0.02) / 0.3))))
-    water.material.uniforms.uBright.value = 0.028 * Math.min(1, lit)
+    water.material.uniforms.uBright.value = 0.5 * Math.min(1, lit)
     // the reflection arrives still and sharp, and the ripple only stirs it
     // once the name has settled
     const stir = REDUCED ? 1 : smooth(Math.min(1, Math.max(0, (since - 5.2) / 3)))
-    water.material.uniforms.distortionScale.value = 0.15 + 1.45 * stir
+    water.material.uniforms.distortionScale.value = 0.15 + 0.65 * stir
   })
   return <primitive object={water} />
 }
@@ -169,7 +182,7 @@ export function SkillsWater() {
   const k = LAYOUT.skills
   const water = useOpenWater({ spot: { x: k.x, z: k.z + 4, rx: 8.5, rz: 7.5, floor: 0.12 }, reflect: 0.8, ripple: 0.12 })
   useFrame((_, dt) => {
-    water.visible = Math.round(shot.t) === 1
+    water.visible = Math.round(shot.t) === SKILLS_SHOT
     if (water.visible && !REDUCED) water.material.uniforms.time.value += dt * 0.3
   })
   return <primitive object={water} />

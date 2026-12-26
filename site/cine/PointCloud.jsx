@@ -5,9 +5,11 @@ import { useDisplayFont } from './font3d'
 import { TextGeometry } from 'three/examples/jsm/geometries/TextGeometry.js'
 import { MeshSurfaceSampler } from 'three/examples/jsm/math/MeshSurfaceSampler.js'
 import { LAYOUT, near } from './path'
+import { SKILLS_SHOT } from './shots'
 import { REDUCED, shot } from './scroll'
 import { world } from './state'
 import { makeAtlas } from './GlyphField'
+import { LOW } from './quality'
 
 /* The opening shot: the name, captured as a point cloud. Points drift in
    from a loose shell and settle onto the letters as a scan line passes,
@@ -16,11 +18,12 @@ import { makeAtlas } from './GlyphField'
    the name gathers out of it, scrolling on releases it back, and scrolling
    home gathers it again. */
 
-const COUNT = matchMedia('(max-width: 760px)').matches ? 16000 : 30000
+const COUNT = LOW || matchMedia('(max-width: 760px)').matches ? 16000 : 30000
 
 export function PointCloud({ scanPoints, text = 'DAVID' }) {
   const font = useDisplayFont()
   const mat = useRef()
+  const points = useRef()
   // made once: an inline object would be swapped in on every re-render,
   // resetting the formation mid-scroll
   const uniforms = useMemo(() => ({ uT: { value: 0 }, uTime: { value: 0 }, uScan: { value: -1 }, uPx: { value: 18 },
@@ -30,6 +33,9 @@ export function PointCloud({ scanPoints, text = 'DAVID' }) {
   useFrame((state, dt) => {
     const m = mat.current
     if (!m) return
+    // behind the camera from the first section on: nothing to draw or update
+    points.current.visible = shot.t < 1
+    if (!points.current.visible) { m.uniforms.uDisperse.value = 1; return }
     const since = world.started ? (performance.now() - world.started) / 1000 : 0
     m.uniforms.uTime.value = state.clock.elapsedTime
     m.uniforms.uT.value = REDUCED ? 1 : Math.min(1, since / 4)
@@ -37,7 +43,7 @@ export function PointCloud({ scanPoints, text = 'DAVID' }) {
     m.uniforms.uScan.value = REDUCED ? -10 : -0.4 + Math.min(1, since / 4) * 2.6
     m.uniforms.uPx.value = 18 * state.viewport.dpr
     m.uniforms.uDpr.value = state.viewport.dpr
-    m.uniforms.uCalm.value = near(shot.t, 1)
+    m.uniforms.uCalm.value = near(shot.t, SKILLS_SHOT)
     // the dust follows the scroll itself, so it moves exactly as fast as
     // you do; scroll.js finishes the trip once you let go
     const target = Math.min(1, Math.max(0, (shot.t - 0.02) / 0.3))   // gone before the camera nears the letters
@@ -46,7 +52,7 @@ export function PointCloud({ scanPoints, text = 'DAVID' }) {
   })
 
   return (
-    <points geometry={geo} position={LAYOUT.building} frustumCulled={false} renderOrder={1}>
+    <points ref={points} geometry={geo} position={LAYOUT.building} frustumCulled={false} renderOrder={1}>
       <shaderMaterial ref={mat} transparent depthWrite={false}
         uniforms={uniforms}
         vertexShader={VERT} fragmentShader={FRAG} />
@@ -119,6 +125,7 @@ const FRAG = /* glsl */ `
     float a = mix(glyph, dot, vK) * vA;
     if (a < 0.01) discard;
     gl_FragColor = vec4(vColor, a);
+    #include <colorspace_fragment>
   }
 `
 

@@ -1,13 +1,14 @@
 import { Suspense, useEffect, useRef, useState } from 'react'
-import { Vector3 } from 'three'
+import { HalfFloatType, Vector3, WebGLRenderTarget } from 'three'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { PerformanceMonitor, PerspectiveCamera, Sparkles } from '@react-three/drei'
+import { PerspectiveCamera, Sparkles } from '@react-three/drei'
 import { Bloom, EffectComposer, Noise, ToneMapping, Vignette } from '@react-three/postprocessing'
 import { ToneMappingMode, BlendFunction, KernelSize } from 'postprocessing'
 import { along, setAspect, INTRO_FROM, SHOT_COUNT } from './path'
 import { shot, REDUCED } from './scroll'
 import { world } from './state'
 import { bufferType } from './gpu'
+import { govern, useQuality, LOW } from './quality'
 import { C, Studio, SMALL } from './stage'
 import { PointCloud } from './PointCloud'
 import { WordSphere } from './WordSphere'
@@ -22,7 +23,7 @@ export const STAGE = '#000000'
 const TOUCH = matchMedia('(pointer: coarse)').matches
 
 export function World() {
-  const [dpr, setDpr] = useState(1.5)
+  const { dpr, fx } = useQuality()
   // nothing to draw while a case study covers the page: rest the GPU
   const [paused, setPaused] = useState(false)
   useEffect(() => {
@@ -30,12 +31,11 @@ export function World() {
     addEventListener('world-pause', on)
     return () => removeEventListener('world-pause', on)
   }, [])
-  const top = TOUCH ? 1.5 : 2   // phones have dense screens and small GPUs
   return (
-    <Canvas className="world" dpr={dpr} flat frameloop={paused ? 'demand' : 'always'}
+    <Canvas className={fx ? 'world' : 'world is-plain'} dpr={Math.min(dpr, devicePixelRatio)} flat frameloop={paused ? 'demand' : 'always'}
       gl={{ antialias: false, powerPreference: 'high-performance', alpha: false, preserveDrawingBuffer: import.meta.env.DEV }}
       eventSource={document.getElementById('root')} eventPrefix="client">
-      {!paused && <PerformanceMonitor onIncline={() => setDpr(Math.min(top, devicePixelRatio))} onDecline={() => setDpr(1)} />}
+      <Governor paused={paused} />
       <color attach="background" args={[STAGE]} />
       <fog attach="fog" args={[STAGE, 8, 30]} />
       <Rig />
@@ -47,12 +47,34 @@ export function World() {
       <Gallery />
       <Suspense fallback={null}><Screens /></Suspense>
 
-      <Sparkles count={REDUCED ? 0 : SMALL ? 70 : 140} scale={[30, 7, 180]} position={[0, 2.6, -70]} size={1.1} speed={0.12} opacity={0.2} color={C.sand} />
+      <Sparkles count={REDUCED ? 0 : SMALL || LOW ? 70 : 140} scale={[30, 7, 180]} position={[0, 2.6, -70]} size={1.1} speed={0.12} opacity={0.2} color={C.sand} />
       <Suspense fallback={null}><Ocean /><Puddles /><HeroWater /><SkillsWater /></Suspense>
 
-      <Post />
+      {fx && <Post />}
     </Canvas>
   )
+}
+
+// Watches the frame rate and lowers the quality on devices that can't keep up.
+// Once the page is open it also prepares every section's shaders in the
+// background, so nothing stutters the first time it scrolls into view.
+function Governor({ paused }) {
+  const { gl, scene, camera } = useThree()
+  const compiled = useRef(false)
+  useFrame((_, dt) => {
+    if (!world.started || paused) return
+    const open = performance.now() - world.started
+    if (open > 2500) govern(dt)
+    if (!compiled.current && open > 5000) {
+      compiled.current = true
+      const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType })
+      const before = gl.getRenderTarget()
+      gl.setRenderTarget(target)
+      gl.compileAsync(scene, camera).catch(() => {}).finally(() => target.dispose())
+      gl.setRenderTarget(before)
+    }
+  })
+  return null
 }
 
 // Bloom, vignette, grain, neutral tone mapping. Float buffers where the GPU allows, so
@@ -90,7 +112,12 @@ function Rig() {
     along(Math.min(shot.t, SHOT_COUNT - 1), P, T)
     if (!world.started) { P.copy(INTRO_FROM); T.set(0, 2, 0) }
     // Portrait screens: step back along the view so the subject fits the width.
-    if (state.size.width < state.size.height) P.sub(T).multiplyScalar(1.62).add(T)
+    // Not on the last shot: its target is the far horizon, so stepping back
+    // from it would leave the water behind in the fog.
+    if (state.size.width < state.size.height) {
+      const toLast = Math.min(1, Math.max(0, shot.t - (SHOT_COUNT - 2)))
+      P.sub(T).multiplyScalar(1.62 - 0.62 * toLast).add(T)
+    }
     // a finger has no resting place, so only a mouse leans the camera
     if (!TOUCH) { P.x += state.pointer.x * 0.35; P.y += state.pointer.y * 0.18 }
     const k = REDUCED ? 0.0001 : world.started && performance.now() - world.started < 4000 ? 0.9 : 0.28

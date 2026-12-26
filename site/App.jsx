@@ -26,9 +26,9 @@ export function App() {
       <HUD />
       <main>
         <Hero />
-        <Skills />
-        <Work />
         <Road />
+        <Work />
+        <Skills />
         <Voices />
         <Contact />
       </main>

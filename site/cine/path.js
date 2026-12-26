@@ -1,29 +1,42 @@
 import { CatmullRomCurve3, PerspectiveCamera, Vector3 } from 'three'
 import { stops, caseStudies } from '../content'
+import { OVERVIEW_COUNT } from './shots'
 
 /* The set: one world laid out along -z, and the camera's path through it.
    Order matches the `data-shot` elements on the page:
 
-   hero · skills · case studies (a vertical descent) · experience gallery
-   (one frame per role) · references · contact. shots.js has the indices. */
+   hero · experience gallery (the latest roles together, then one
+   frame per role) · case studies (a vertical descent) · skills · references · contact. shots.js has the indices. */
 
 const v = (x, y, z) => new Vector3(x, y, z)
 
 // Experience frames stand in a concave arc facing a point in front of them.
-const ARC = { centre: v(0, 0, -74), radius: 7.5, step: 0.4 }
+const ARC = { centre: v(0, 0, -38), radius: 7.5, step: 0.3 }
 const frames = stops.map((_, i) => {
   const a = (i - (stops.length - 1) / 2) * ARC.step
   const pos = v(Math.sin(a) * ARC.radius, 0, ARC.centre.z - Math.cos(a) * ARC.radius)
   return { pos, rot: -a, normal: v(-Math.sin(a), 0, Math.cos(a)) }
 })
 
+// The overview looks at the latest roles together, from just behind the arc's
+// centre: far enough back for all of them to fit the width of the screen.
+const MID = ((OVERVIEW_COUNT - 1) / 2 - (stops.length - 1) / 2) * ARC.step
+const SPREAD = (OVERVIEW_COUNT - 1) / 2 * ARC.step
+const overviewFrom = aspect => {
+  const halfWidth = Math.sin(SPREAD) * ARC.radius + 1.3
+  const back = Math.max(0.4, halfWidth / (Math.tan(21 * Math.PI / 180) * Math.max(aspect, 1)) - Math.cos(SPREAD) * ARC.radius)
+  return v(ARC.centre.x - Math.sin(MID) * back, 1.7, ARC.centre.z + Math.cos(MID) * back)
+}
+const overviewAt = v(Math.sin(MID) * ARC.radius, 1.45, ARC.centre.z - Math.cos(MID) * ARC.radius)
+
 export const LAYOUT = {
+  overview: overviewAt,
   building: v(0, 0, 0),
-  skills: v(0, 3.4, -22),
+  skills: v(0, 3.4, -110),
   frames,
-  // projects hang in one column, first at the top: the camera descends
-  // through them, then sweeps the experience arc from left to right
-  screens: caseStudies.map((_, i) => v(2.2, 2.3 + (caseStudies.length - 1 - i) * 3.0, -38)),
+  // projects hang in one column, first at the top: after the left-to-right
+  // sweep of the experience arc, the camera descends through them
+  screens: caseStudies.map((_, i) => v(2.2, 2.3 + (caseStudies.length - 1 - i) * 3.0, -74)),
   voices: v(0, 1.8, -96),
   sun: v(0, -2.6, -150),
 }
@@ -40,13 +53,14 @@ const ANCHOR = { wide: [0.4, -0.16], tall: [0, 0.3], tallCase: [0, 0.68] }   // 
 const TILE_MID = 1.5 * 1.61803398875 / 2
 const keys = [
   { p: v(-0.8, 1.1, 10.5), subject: v(0, 0.55, 0) },                            // hero: the name
-  { p: v(-2.3, 3.7, -4.6), subject: LAYOUT.skills },                             // skills: the sphere
-  ...LAYOUT.screens.map(s => ({ p: v(0.2, s.y + 0.35, -30.5), subject: s, study: true })),   // case studies, top to bottom
+  { p: overviewFrom, subject: overviewAt, anchor: [0, -0.14] },                 // experience: the latest roles together
   ...frames.map(f => ({                                                         // experience
     p: f.pos.clone().addScaledVector(f.normal, 4.6).add(v(0, 1.45, 0)),
     subject: f.pos.clone().add(v(0, TILE_MID, 0)),
   })),
-  { p: v(0, 6, -88), t: v(0, 5.4, -98) },                                      // references: up and over the gallery
+  ...LAYOUT.screens.map(s => ({ p: v(0.2, s.y + 0.35, -66.5), subject: s, study: true })),   // case studies, top to bottom
+  { p: v(-2.3, 3.7, -92.6), subject: LAYOUT.skills },                             // skills: the sphere
+  { p: v(0, 6, -98), t: v(0, 5.4, -108) },                                     // references: up and over the sphere
   { p: v(0, 2.4, -104), t: v(0, 1.4, -150) },                                  // contact: water fills the bottom half
 ]
 
@@ -79,8 +93,9 @@ let lastAspect = 0
 export function setAspect(aspect) {
   if (Math.abs(aspect - lastAspect) < 0.01) return
   lastAspect = aspect
-  const looks = keys.map(k => k.subject ? aim(k.p, k.subject, aspect >= 1 ? ANCHOR.wide : k.study ? ANCHOR.tallCase : ANCHOR.tall, aspect) : k.t)
-  camCurve = new CatmullRomCurve3(keys.map(k => k.p), false, 'centripetal')
+  const from = keys.map(k => typeof k.p === 'function' ? k.p(aspect) : k.p)
+  const looks = keys.map((k, i) => k.subject ? aim(from[i], k.subject, k.anchor || (aspect >= 1 ? ANCHOR.wide : k.study ? ANCHOR.tallCase : ANCHOR.tall), aspect) : k.t)
+  camCurve = new CatmullRomCurve3(from, false, 'centripetal')
   lookCurve = new CatmullRomCurve3(looks, false, 'centripetal')
 }
 setAspect(typeof innerWidth === 'number' ? innerWidth / innerHeight : 16 / 10)

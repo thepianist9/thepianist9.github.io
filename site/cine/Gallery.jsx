@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { CanvasTexture, Color, SRGBColorSpace } from 'three'
 import { useFrame, useThree } from '@react-three/fiber'
-import { useCursor } from '@react-three/drei'
+import { Text, useCursor } from '@react-three/drei'
 import { easing } from 'maath'
 import { stops } from '../content'
 import { LAYOUT, near } from './path'
-import { EXP_FIRST } from './shots'
+import { EXP_FIRST, EXP_OVERVIEW, OVERVIEW_COUNT } from './shots'
 import { shot, scrollToShot } from './scroll'
 import { C } from './stage'
 
@@ -14,13 +14,15 @@ import { C } from './stage'
    Each tile's face is drawn as a high-resolution card: the logo fitted
    whole (never cropped) on its own background colour, with the company and
    role set underneath. The current tile is bright and its border glows;
-   the rest sit dim in the dark. Clicking a tile jumps to it. */
+   the rest sit dim in the dark. The section opens on the latest roles
+   together, all lit, with role and years above each. Clicking a tile jumps to it. */
 const GOLDEN = 1.61803398875
 const W = 1.5, H = W * GOLDEN
 
 export function Gallery() {
   const g = useRef()
-  useFrame(() => { if (g.current) g.current.visible = shot.t > EXP_FIRST - 0.7 && shot.t < EXP_FIRST + stops.length + 0.6 })
+  // portrait screens are too narrow for the overview: the page lists the roles instead
+  useFrame(({ size }) => { if (g.current) g.current.visible = shot.t > (size.width < size.height ? EXP_FIRST - 0.5 : EXP_OVERVIEW - 0.7) && shot.t < EXP_FIRST + stops.length - 0.4 })
   return <group ref={g}>{LAYOUT.frames.map((f, i) => <Tile key={stops[i].company} i={i} stop={stops[i]} frame={f} />)}</group>
 }
 
@@ -29,12 +31,22 @@ const idleBorder = new Color('#161616'), hotBorder = new Color(1, 0.97, 0.92).mu
 function Tile({ i, stop, frame }) {
   const face = useRef()
   const border = useRef()
+  const label = useRef()
+  const root = useRef()
   const [hovered, setHovered] = useState(false)
   const card = useCard(stop)
   useCursor(hovered)
 
   useFrame((_, dt) => {
-    const on = Math.min(1, near(shot.t, EXP_FIRST + i) + (hovered ? 0.35 : 0))
+    const together = i < OVERVIEW_COUNT ? near(shot.t, EXP_OVERVIEW) : 0
+    const on = Math.min(1, Math.max(near(shot.t, EXP_FIRST + i), together * 0.8) + (hovered ? 0.35 : 0))
+    // the older roles wait out of the overview, however wide the screen
+    if (root.current) root.current.visible = i < OVERVIEW_COUNT || shot.t > EXP_OVERVIEW + 0.25
+    if (label.current) {
+      const o = Math.max(0, together * 2 - 1)   // gone halfway to the first role
+      label.current.visible = o > 0
+      label.current.children.forEach(t => { t.fillOpacity = o })
+    }
     if (face.current) {
       // capped well below the bloom threshold: AgX tone mapping washes bright
       // colours toward white, so logos keep their colour when the card lights up.
@@ -46,7 +58,13 @@ function Tile({ i, stop, frame }) {
   })
 
   return (
-    <group position={frame.pos} rotation-y={frame.rot}>
+    <group ref={root} position={frame.pos} rotation-y={frame.rot}>
+      {i < OVERVIEW_COUNT && (
+        <group ref={label} position={[0, H + 0.16, 0]} visible={false}>
+          <Text font="fonts/BarlowCondensed-SemiBold.ttf" letterSpacing={-0.01} fontSize={0.215} color="#e4e4e4" anchorY="bottom" position-y={0.21} material-toneMapped={false}>{stop.role.toUpperCase()}</Text>
+          <Text font="fonts/BarlowCondensed-SemiBold.ttf" letterSpacing={-0.01} fontSize={0.17} color="#a8a8a8" anchorY="bottom" material-toneMapped={false}>{stop.when.toUpperCase()}</Text>
+        </group>
+      )}
       <mesh position={[0, H / 2, 0]} scale={[W, H, 0.06]} castShadow receiveShadow
         onClick={e => { e.stopPropagation(); scrollToShot(EXP_FIRST + i) }}
         onPointerOver={e => { e.stopPropagation(); setHovered(true) }} onPointerOut={() => setHovered(false)}>
