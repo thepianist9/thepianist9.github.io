@@ -68,6 +68,14 @@ export const caseStudies = [
   {
     id: 'synesthe', kicker: 'Computer vision · Mixed reality', title: 'Synesthe: Who Is Speaking?', platform: 'Meta Quest 3', year: '2026',
     image: 'img/projects/synesthe.webp', video: null,
+    // Frames from headset recordings, faces blurred. Captions quote the bubbles as the app wrote them.
+    wide: true,
+    platforms: [
+      { name: 'Two speakers', image: 'img/synesthe/two-speakers.webp', alt: 'Two people in a café, each with their own speech bubble', caption: 'Each person has their own bubble and colour. Doctor: “Great, I\'m glad me,” Friend: “Do you like coffee …”' },
+      { name: 'Hindi to English', image: 'img/synesthe/hindi.webp', alt: 'A person speaking, with an English speech bubble beside them', caption: 'Spoken in Hindi, read in English: “I\'m absolutely fine how you are”' },
+      { name: 'Spanish to English', image: 'img/synesthe/spanish.webp', alt: 'A person pointing the way, with an English speech bubble beside them', caption: 'Directions given in Spanish, read in English: “Take the subway”' },
+      { name: 'German captions', image: 'img/synesthe/german.webp', alt: 'A person in a café, with a German speech bubble beside them', caption: '“Ich freue mich, dass wir uns treffen. Wenn nicht anders dann virtuell.”' },
+    ],
     code: 'https://github.com/thepianist9/Synesthe',
     problem: 'Live captions only help in a group if you can see who said what, even when people move or leave your view.',
     constraints: ['Everything on the headset, with no internet', 'Shares the processor with live speech recognition', 'People leave and re-enter the view whenever the wearer turns their head'],
@@ -92,9 +100,10 @@ export const caseStudies = [
   {
     id: 'prufibry', kicker: 'Mixed reality · Healthcare', title: 'Fibrinogen Medication Training', platform: 'Meta Quest 3', year: '2025', org: 'Studio-Deussen',
     image: 'img/projects/fibrinogen-training.webp', video: 'video/fibrinogen-training.mp4', // headset capture (Quest 3, mixed reality)
-    problem: 'Medication administration is safety-critical, and trainees need to practise it without risk to patients.',
-    constraints: ['First-time headset users', 'A procedure where mistakes matter', 'Low cognitive load while learning'],
-    approach: ['Mixed-reality app that guides healthcare professionals step by step', 'Hand tracking instead of controllers', 'Guidance cues tuned to keep cognitive load low'],
+    overlay: { label: 'Ghost hands show each step' },
+    problem: 'Fibrinogen concentrate treats serious bleeding. Staff mix it from powder just before use, in strict, sterile steps, and need to practise without risk to patients.',
+    constraints: ['First-time headset users', 'Sterile parts that must not be touched', 'A fixed order of steps, and a mixture that must never be shaken', 'Low cognitive load while learning'],
+    approach: ['Virtual vials, transfer system and packaging on a table in the real room', 'Guided training in seven steps, each with a drawing and a short instruction', 'Ghost hands show each movement, and a ring turns from yellow to green when the vial is in place', 'Hand tracking instead of controllers', 'Product details, a demo video and a simulation in the same app'],
     mine: 'I designed and developed the app, and iterated on its interaction and guidance.',
     result: 'Deployed on the client\'s Meta Quest 3 headsets and used in training.',
     tags: ['Unity 3D', 'Mixed reality', 'Hand tracking', 'Meta Quest 3'],
@@ -130,12 +139,12 @@ export const caseStudies = [
     id: 'mercedes', kicker: 'Automotive VR', title: 'Mercedes-Benz In-Car VR', platform: 'Pico Neo 3', year: '2022', org: 'Mercedes-Benz AG',
     image: 'img/projects/p2.webp', video: null, // TODO(brief §2.1)
     // text drawn over the still on its 3D screen
-    overlay: { label: 'The landscape follows the real road' },
-    problem: 'Passengers wearing VR in a moving car need a virtual world that follows the real road.',
-    constraints: ['Standalone headset', 'Any road network', 'Steady frame rate to avoid motion sickness'],
-    approach: ['Procedural landscape placed relative to the road, from Mapbox data and the MB VR-SDK', 'Automated placement of trees and grass along any road', 'Level of detail and on-demand rendering'],
-    result: 'A dense landscape that follows the car, running on a standalone headset.',
-    mine: 'I built the landscape generation and placement, and optimised the rendering for the headset.',
+    overlay: { label: 'The view from the virtual car' },
+    problem: 'Mercedes-Benz was researching how passengers in a VR headset could travel through virtual worlds during a real drive. For that, the world has to be generated along the road the car is actually on.',
+    constraints: ['Standalone headset', 'Any road network', 'Slopes that match the real road', 'Rendering in real time, with a forest full of detail'],
+    approach: ['Procedural forest in Unity that recreates the mapped road around the real car in real time, with the Mapbox Maps SDK', 'Virtual car placed in the scene with the Mercedes-Benz VR SDK', 'Trees and grass placed automatically beside any road, with trees that sway in the wind', 'Climbs and descents taken from Mapbox elevation data, with C# scripts to make that data work with the VR SDK', 'Level of detail to keep it running in real time, with no visible loss of quality'],
+    result: 'A forest that follows the real road and its slopes in real time, on any road network.',
+    mine: 'I built the landscape generation and the automatic placement, solved the mismatch between the map data and the VR SDK, and optimised the scene, during a five-month internship in the Augmented and Virtual Reality team.',
     tags: ['Unity 3D', 'C#', 'MB VR-SDK', 'Mapbox', 'LOD'],
   },
   {

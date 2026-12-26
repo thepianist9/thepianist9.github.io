@@ -252,10 +252,10 @@ function CaseDialog({ study, onClose }) {
                   onMouseEnter={e => e.currentTarget.play().catch(() => {})} onMouseLeave={e => e.currentTarget.pause()} />)
             : study.image && !study.platforms && <img src={study.image} alt={`${study.title} screenshot`} className="case-media" />}
           {study.platforms && (
-            <div className="case-platforms">
+            <div className={study.wide ? 'case-platforms is-wide' : 'case-platforms'}>
               {study.platforms.map(pl => (
                 <figure key={pl.name}>
-                  <img src={pl.image} alt={`${study.title} on ${pl.name}`} loading="lazy" />
+                  <img src={pl.image} alt={pl.alt ?? `${study.title} on ${pl.name}`} loading="lazy" />
                   <figcaption><b>{pl.name}</b>{pl.caption}</figcaption>
                 </figure>
               ))}

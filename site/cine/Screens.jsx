@@ -49,7 +49,10 @@ function Screen({ i, study }) {
       </mesh>
       <NeonEdge w={W + 0.14} h={H + 0.14} z={0.0} edgeRef={edge} />
       <Suspense fallback={<Placeholder study={study} />}>
-        {study.video ? <VideoFace i={i} url={study.video} poster={study.image} />
+        {study.video ? <group>
+              <VideoFace i={i} url={study.video} poster={study.image} />
+              {study.overlay && <TextOverlay {...study.overlay} />}
+            </group>
           : study.platforms ? <PlatformGrid platforms={study.platforms} />
           : study.image ? <group>
               <Image url={study.image} scale={[W, H]} toneMapped={false} />
